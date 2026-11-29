@@ -612,12 +612,12 @@
           <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Ringkasan konsep IPv4, Subnetting, CIDR, VLSM, dan Routing.</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">IP Address</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Alamat logis 32-bit (IPv4) untuk mengidentifikasi perangkat dalam jaringan. Contoh: <strong class="mono">192.168.1.10</strong>.</p></div>
-          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Subnet Mask</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Menentukan porsi network dan host pada alamat IPv4. Contoh: <strong class="mono">255.255.255.224 = /27</strong>.</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">IP Address</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">adalah label numerik unik yang diberikan kepada setiap perangkat yang terhubung ke jaringan komputer berbasis Internet Protocol (seperti internet atau jaringan lokal) agar dapat saling berkomunikasi dan bertukar Data. Contoh: <strong class="mono">192.168.1.10</strong>.</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Subnet Mask</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Angka biner 32-bit yang dipakai buat memisahkan mana bagian Network ID (alamat jaringan) dan mana bagian Host ID (alamat perangkat) dari sebuah IP Address. Contoh: <strong class="mono">255.255.255.224 = /27</strong>.</p></div>
           <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">CIDR</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Classless Inter-Domain Routing memakai notasi prefix untuk menentukan ukuran network, misalnya <strong class="mono">192.168.1.0/24</strong>.</p></div>
           <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Rumus Host Usable</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Jumlah host yang bisa dipakai dihitung dengan rumus <strong class="mono">2^h - 2</strong> (h = jumlah bit host; dikurangi Network dan Broadcast).</p></div>
-          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">VLSM</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Variable Length Subnet Mask memungkinkan pembagian subnet dengan ukuran berbeda sesuai kebutuhan host.</p></div>
-          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Router & Gateway</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Router menghubungkan subnet yang berbeda dan menjadi default gateway saat paket dikirim ke luar LAN.</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">VLSM</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Variable Length Subnet Mask Teknik subnetting lanjutan di mana satu blok jaringan dipecah lagi menjadi beberapa sub-jaringan dengan ukuran subnet mask yang berbeda-beda sesuai kebutuhan jumlah host tiap ruangan/divisi. Tujuannya supaya alokasi IP efisien dan nggak banyak yang terbuang.</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Router & Gateway</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Router bertugas menghubungkan dan merutekan paket antar-subnet yang berbeda, di mana alamat IP interface lokalnya berfungsi sebagai default gateway bagi perangkat LAN untuk mengakses jaringan luar.</p></div>
         </div>
       </section>
 
@@ -688,7 +688,6 @@
           </div>
         </div>
       </section>
-
     </main>
   </div>
 
