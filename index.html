@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetTools TKJ — Aplikasi Pembelajaran & Simulator Jaringan</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --bg: #e9eef5;
+      --bg-elevated: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-input: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #334155;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: rgba(29, 78, 216, 0.1);
+      --green: #15803d;
+      --amber: #b45309;
+      --red: #b91c1c;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #090d16;
+      --bg-elevated: #111827;
+      --bg-card: #1e293b;
+      --bg-input: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    code, pre, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .surface {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .card-surface {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .input-field {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      width: 100%;
+      font-size: 0.875rem;
+      outline: none;
+    }
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background-color: var(--bg-card);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--muted);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-align: left;
+      cursor: pointer;
+      background: transparent;
+    }
+    .nav-item:hover {
+      background: var(--bg-card);
+      color: var(--text);
+    }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      border-color: var(--accent-soft);
+    }
+    .nav-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .sim-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+    }
+    .sim-node:active { cursor: grabbing; }
+    .sim-node.selected {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="overflow-x-hidden">
+
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <!-- Sidebar / Mobile Topbar -->
+    <aside class="surface md:w-56 lg:w-60 md:fixed md:inset-y-0 md:left-0 z-30 flex flex-col border-b md:border-b-0 md:border-r shrink-0">
+      <div class="px-4 py-3.5 md:px-4 md:py-4 flex items-center justify-between gap-2 border-b" style="border-color: var(--border);">
+        <div class="min-w-0">
+          <div class="text-base font-bold tracking-tight leading-none">NetTools <span style="color: var(--accent);">TKJ</span></div>
+          <div class="text-[11px] mt-1" style="color: var(--muted);">Media Belajar Jaringan</div>
+        </div>
+
+        <button id="themeToggleBtn" class="btn-secondary px-2.5 py-1.5 text-xs flex items-center gap-1.5 shrink-0" title="Ganti Tema">
+          <span id="themeIconWrap"></span>
+          <span id="themeLabel">Dark</span>
+        </button>
+      </div>
+
+      <nav id="mainNav" class="flex md:flex-col gap-1 p-2 overflow-x-auto md:overflow-y-auto no-scrollbar">
+        <button class="nav-item active whitespace-nowrap shrink-0" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item whitespace-nowrap shrink-0" data-page="simulator">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>Simulasi</span>
+        </button>
+        <button class="nav-item whitespace-nowrap shrink-0" data-page="subnet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+          <span>Subnet Calculator</span>
+        </button>
+        <button class="nav-item whitespace-nowrap shrink-0" data-page="cidr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+          <span>CIDR Calculator</span>
+        </button>
+        <button class="nav-item whitespace-nowrap shrink-0" data-page="iptools">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>IP Address Tools</span>
+        </button>
+        <button class="nav-item whitespace-nowrap shrink-0" data-page="vlsm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          <span>VLSM Calculator</span>
+        </button>
+        <button class="nav-item whitespace-nowrap shrink-0" data-page="practice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Latihan & Quiz</span>
+        </button>
+        <button class="nav-item whitespace-nowrap shrink-0" data-page="materi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Materi Jaringan</span>
+        </button>
+        <button class="nav-item whitespace-nowrap shrink-0" data-page="komputer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+          <span>Materi Komputer</span>
+        </button>
+        <button class="nav-item whitespace-nowrap shrink-0" data-page="glossary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>TKJ Glossary</span>
+        </button>
+        <button class="nav-item whitespace-nowrap shrink-0" data-page="topology">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Topologi Jaringan</span>
+        </button>
+        <button class="nav-item whitespace-nowrap shrink-0" data-page="tentang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span>Tentang</span>
+        </button>
+      </nav>
+      <div class="hidden md:block mt-auto p-3 border-t text-[11px]" style="border-color: var(--border); color: var(--muted);">
+        <div class="font-semibold" style="color: var(--text);">NetTools TKJ</div>
+        <div class="mt-0.5">Created by <strong style="color: var(--accent);">Ilham Saputra</strong></div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 md:ml-56 lg:ml-60 p-4 sm:p-6 space-y-5">
+
+      <!-- ==================== 1. DASHBOARD ==================== -->
+      <section id="dashboard" class="page active space-y-5">
+        <div class="surface rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Dashboard NetTools TKJ</h1>
+            <p class="text-sm mt-1 max-w-2xl" style="color: var(--muted);">
+              Tools untuk menghitung IPv4, Subnetting, VLSM, materi dasar komputer, kamus istilah, serta simulasi jaringan komputer.
+            </p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <button data-goto="simulator" class="btn-primary px-4 py-2 text-xs sm:text-sm">Buka Simulasi</button>
+              <button data-goto="practice" class="btn-secondary px-4 py-2 text-xs sm:text-sm">Latihan Soal</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 shrink-0">
+            <button data-goto="practice" class="card-surface rounded-lg px-4 py-2.5 text-center min-w-[96px] hover:border-blue-500 transition cursor-pointer" title="Lihat detail di Latihan & Quiz">
+              <div class="text-[11px] font-medium" style="color: var(--muted);">Soal Dijawab</div>
+              <div id="dashAnswered" class="text-lg font-bold mt-0.5">0</div>
+            </button>
+            <button data-goto="practice" class="card-surface rounded-lg px-4 py-2.5 text-center min-w-[96px] hover:border-blue-500 transition cursor-pointer" title="Lihat detail di Latihan & Quiz">
+              <div class="text-[11px] font-medium" style="color: var(--muted);">Akurasi</div>
+              <div id="dashAccuracy" class="text-lg font-bold mt-0.5" style="color: var(--green);">0%</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="surface rounded-xl p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="font-semibold text-sm">Simulasi Jaringan</h3>
+              <span class="text-[11px] font-semibold" style="color: var(--green);">Aktif</span>
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--muted);">Susun PC, Switch, Router, dan Server, atur alamat IP serta Gateway, lalu uji perintah Ping.</p>
+          </div>
+          <div class="surface rounded-xl p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="font-semibold text-sm">Kalkulator IPv4</h3>
+              <span class="text-[11px] font-semibold" style="color: var(--green);">Siap</span>
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--muted);">Perhitungan Subnet, CIDR, Wildcard, IP Analyzer, dan pembagian blok VLSM otomatis.</p>
+          </div>
+          <div class="surface rounded-xl p-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <h3 class="font-semibold text-sm">Latihan & Glossary</h3>
+              <span class="text-[11px] font-semibold" style="color: var(--green);">Tersimpan</span>
+            </div>
+            <p class="text-xs leading-relaxed" style="color: var(--muted);">Skor latihan subnetting dan kuis istilah TKJ tersimpan otomatis di browser.</p>
+          </div>
+        </div>
+
+        <!-- Skema Topologi Dasar -->
+        <div class="surface rounded-xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold">Skema Jaringan Interaktif</h2>
+              <p class="text-xs" style="color: var(--muted);">Klik salah satu perangkat untuk melihat penjelasan fungsinya</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto pb-2">
+            <div class="min-w-[560px] flex flex-col items-center py-2">
+              <div class="flex items-center justify-center">
+                <button onclick="openNetworkModal('internet')" class="card-surface rounded-lg w-32 py-3 flex flex-col items-center hover:border-blue-500 transition cursor-pointer">
+                  <strong class="text-xs">Internet</strong>
+                  <span class="text-[11px] mt-0.5" style="color: var(--muted);">WAN</span>
+                </button>
+                <div class="w-12 h-0.5" style="background: var(--border);"></div>
+                <button onclick="openNetworkModal('router')" class="card-surface rounded-lg w-32 py-3 flex flex-col items-center hover:border-blue-500 transition cursor-pointer">
+                  <strong class="text-xs">Router</strong>
+                  <span class="text-[11px] mt-0.5" style="color: var(--muted);">Gateway</span>
+                </button>
+                <div class="w-12 h-0.5" style="background: var(--border);"></div>
+                <button onclick="openNetworkModal('switch')" class="card-surface rounded-lg w-32 py-3 flex flex-col items-center hover:border-blue-500 transition cursor-pointer">
+                  <strong class="text-xs">Switch</strong>
+                  <span class="text-[11px] mt-0.5" style="color: var(--muted);">LAN</span>
+                </button>
+              </div>
+              <div class="w-0.5 h-6" style="background: var(--border);"></div>
+              <div class="flex items-center justify-center gap-6">
+                <button onclick="openNetworkModal('client')" class="card-surface rounded-lg w-28 py-2.5 flex flex-col items-center hover:border-blue-500 transition cursor-pointer">
+                  <strong class="text-xs">Client</strong>
+                  <span class="text-[10px] mono mt-0.5" style="color: var(--muted);">192.168.1.10</span>
+                </button>
+                <button onclick="openNetworkModal('server')" class="card-surface rounded-lg w-28 py-2.5 flex flex-col items-center hover:border-blue-500 transition cursor-pointer">
+                  <strong class="text-xs">Server</strong>
+                  <span class="text-[10px] mono mt-0.5" style="color: var(--muted);">192.168.1.7</span>
+                </button>
+                <button onclick="openNetworkModal('wireless')" class="card-surface rounded-lg w-28 py-2.5 flex flex-col items-center hover:border-blue-500 transition cursor-pointer">
+                  <strong class="text-xs">Access Point</strong>
+                  <span class="text-[10px] mt-0.5" style="color: var(--muted);">WLAN</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==================== 2. LAB SIMULATOR ==================== -->
+      <section id="simulator" class="page space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-bold">Simulasi Jaringan</h1>
+            <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Susun perangkat, hubungkan kabel, atur IP/Gateway atau DHCP, lalu uji Ping, Traceroute, dan CLI.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="presetLanBtn" class="btn-secondary px-3 py-1.5 text-xs">Preset 1: LAN Dasar</button>
+            <button id="presetRouterBtn" class="btn-secondary px-3 py-1.5 text-xs">Preset 2: Multi-Subnet</button>
+            <button id="presetTroubleshootBtn" class="btn-secondary px-3 py-1.5 text-xs">Preset 3: Cari Error</button>
+          </div>
+        </div>
+
+        <div class="surface rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold mr-1" style="color: var(--muted);">Perangkat:</span>
+            <button data-add-node="pc" class="btn-secondary px-2.5 py-1.5 text-xs">+ PC</button>
+            <button data-add-node="switch" class="btn-secondary px-2.5 py-1.5 text-xs">+ Switch</button>
+            <button data-add-node="router" class="btn-secondary px-2.5 py-1.5 text-xs">+ Router</button>
+            <button data-add-node="server" class="btn-secondary px-2.5 py-1.5 text-xs">+ Server</button>
+            <button data-add-node="ap" class="btn-secondary px-2.5 py-1.5 text-xs">+ Access Point</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="linkModeBtn" class="btn-secondary px-3 py-1.5 text-xs">Hubungkan Kabel</button>
+            <button id="unlinkModeBtn" class="btn-secondary px-3 py-1.5 text-xs">Putus Kabel</button>
+            <button id="clearLabBtn" class="btn-secondary px-3 py-1.5 text-xs" style="color: var(--red);">Bersihkan Kanvas</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div class="md:col-span-7 lg:col-span-8 surface rounded-xl p-3 flex flex-col min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1 pb-2 text-xs" style="color: var(--muted);">
+              <span id="simInstruction">Geser perangkat untuk mengatur posisi. Klik perangkat untuk konfigurasi IP.</span>
+              <span id="simNodeCount" class="font-semibold">0 Node, 0 Kabel</span>
+            </div>
+            <div id="simCanvas" class="relative w-full h-[430px] rounded-lg overflow-hidden border" style="background: var(--bg-card); border-color: var(--border);">
+              <svg id="simSvg" class="absolute inset-0 w-full h-full"></svg>
+              <div id="simPacketDot" class="hidden absolute w-3.5 h-3.5 rounded-full pointer-events-none" style="background: var(--green); transform: translate(-50%, -50%); z-index: 25;"></div>
+              <div id="simNodesLayer" class="absolute inset-0 pointer-events-none"></div>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] px-1" style="color: var(--muted);">
+              <span>Garis solid: Kabel UTP/Ethernet | Garis putus-putus: Koneksi Wi-Fi</span>
+              <span>Dibuat oleh: <strong style="color: var(--text);">Ilham Saputra</strong></span>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 lg:col-span-4 space-y-4 min-w-0">
+            <div class="surface rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold">Konfigurasi Perangkat</h3>
+                <button id="simDeleteNodeBtn" class="text-xs font-semibold hover:underline hidden" style="color: var(--red);">Hapus</button>
+              </div>
+              <div id="simInspectorEmpty" class="text-xs py-3 text-center" style="color: var(--muted);">
+                Pilih perangkat pada area kanvas untuk mengubah nama atau IP.
+              </div>
+              <form id="simInspectorForm" class="hidden space-y-2.5">
+                <div>
+                  <label class="block text-xs font-medium mb-1" style="color: var(--muted);">Nama Perangkat</label>
+                  <input id="simNodeName" type="text" class="input-field" required />
+                </div>
+                <div id="simIpFields" class="space-y-2.5">
+                  <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                      <label id="simIp1Label" class="block text-xs font-medium mb-1" style="color: var(--muted);">IPv4 Address</label>
+                      <input id="simNodeIp" type="text" class="input-field mono" placeholder="192.168.1.10" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium mb-1" style="color: var(--muted);">Prefix</label>
+                      <input id="simNodeCidr" type="number" min="8" max="30" class="input-field mono" value="24" />
+                    </div>
+                  </div>
+                  <div id="simRouterIf2Wrap" class="hidden grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                      <label class="block text-xs font-medium mb-1" style="color: var(--muted);">Interface Fa0/1 (Opsional)</label>
+                      <input id="simNodeIp2" type="text" class="input-field mono" placeholder="192.168.2.1" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium mb-1" style="color: var(--muted);">Prefix</label>
+                      <input id="simNodeCidr2" type="number" min="8" max="30" class="input-field mono" value="24" />
+                    </div>
+                  </div>
+                  <div id="simGatewayWrap">
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="block text-xs font-medium" style="color: var(--muted);">Default Gateway</label>
+                      <button type="button" id="simDhcpBtn" class="text-[11px] font-semibold hover:underline" style="color: var(--accent);">Auto DHCP</button>
+                    </div>
+                    <input id="simNodeGw" type="text" class="input-field mono" placeholder="192.168.1.1" />
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary w-full py-2 text-xs">Simpan Konfigurasi</button>
+              </form>
+            </div>
+
+            <div class="surface rounded-xl p-4 space-y-3">
+              <h3 class="text-sm font-bold">Terminal Uji Koneksi (CLI)</h3>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-medium mb-1" style="color: var(--muted);">Sumber</label>
+                  <select id="pingSourceSelect" class="input-field text-xs"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium mb-1" style="color: var(--muted);">Tujuan</label>
+                  <select id="pingTargetSelect" class="input-field text-xs"></select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="runPingBtn" class="btn-primary py-2 text-xs">Ping</button>
+                <button id="runTracertBtn" class="btn-secondary py-2 text-xs">Traceroute</button>
+              </div>
+              <pre id="simCliOutput" class="p-3 rounded-lg text-[11px] leading-relaxed overflow-x-auto h-40 border mono" style="background: var(--bg-card); border-color: var(--border);">Ketik perintah (help, ipconfig, arp -a, ping <ip>, tracert <ip>) atau tekan tombol Ping.</pre>
+              <form id="simCliForm" class="flex gap-1.5">
+                <input id="simCliInput" type="text" class="input-field mono text-xs flex-1" placeholder="cth: ping 192.168.1.2 atau ipconfig" />
+                <button type="submit" class="btn-secondary px-3 py-1.5 text-xs">Kirim</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. SUBNET CALCULATOR ==================== -->
+      <section id="subnet" class="page space-y-4">
+        <div>
+          <h1 class="text-xl font-bold">Subnet Calculator</h1>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Hitung informasi subnet IPv4 beserta rincian langkah perhitungannya.</p>
+        </div>
+        <div class="surface rounded-xl p-5 w-full space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium mb-1" style="color: var(--muted);">IPv4 Address</label>
+              <input id="subnetIP" class="input-field mono" value="192.168.1.64" placeholder="192.168.1.64" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1" style="color: var(--muted);">CIDR Prefix</label>
+              <select id="subnetCIDR" class="input-field mono"></select>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="calcSubnetBtn" class="btn-primary px-4 py-2 text-sm">Hitung Subnet</button>
+            <button id="copySubnetBtn" class="hidden btn-secondary px-4 py-2 text-sm">Salin Hasil</button>
+          </div>
+          <div id="subnetResult" class="hidden space-y-4 pt-2">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Subnet Mask</span><strong id="subnetMaskResult" class="block text-sm mono mt-1"></strong></div>
+              <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Network Address</span><strong id="networkResult" class="block text-sm mono mt-1"></strong></div>
+              <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Broadcast Address</span><strong id="broadcastResult" class="block text-sm mono mt-1"></strong></div>
+              <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">First Usable Host</span><strong id="firstHostResult" class="block text-sm mono mt-1"></strong></div>
+              <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Last Usable Host</span><strong id="lastHostResult" class="block text-sm mono mt-1"></strong></div>
+              <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Usable Hosts</span><strong id="usableResult" class="block text-sm mono mt-1"></strong></div>
+            </div>
+            <div id="subnetStepsBox" class="card-surface rounded-lg p-4 text-xs leading-relaxed space-y-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. CIDR CALCULATOR ==================== -->
+      <section id="cidr" class="page space-y-4">
+        <div>
+          <h1 class="text-xl font-bold">CIDR Calculator</h1>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Analisis prefix, wildcard mask, dan kapasitas host.</p>
+        </div>
+        <div class="surface rounded-xl p-5 w-full space-y-4">
+          <div class="max-w-xs">
+            <label class="block text-xs font-medium mb-1" style="color: var(--muted);">CIDR Prefix</label>
+            <select id="cidrInput" class="input-field mono"></select>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">CIDR</span><strong id="cidrResult" class="block text-sm mono mt-1"></strong></div>
+            <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Subnet Mask</span><strong id="cidrMask" class="block text-sm mono mt-1"></strong></div>
+            <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Wildcard Mask</span><strong id="wildcard" class="block text-sm mono mt-1"></strong></div>
+            <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Total IP</span><strong id="totalIP" class="block text-sm mono mt-1"></strong></div>
+            <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Usable Host</span><strong id="cidrUsable" class="block text-sm mono mt-1"></strong></div>
+            <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Host Bits</span><strong id="hostBits" class="block text-sm mono mt-1"></strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. IP TOOLS ==================== -->
+      <section id="iptools" class="page space-y-4">
+        <div>
+          <h1 class="text-xl font-bold">IP Address Tools</h1>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Analisis kelas, tipe, cakupan, dan biner IPv4.</p>
+        </div>
+        <div class="surface rounded-xl p-5 w-full space-y-4">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="ipAnalyze" class="input-field mono flex-1" value="192.168.1.10" placeholder="192.168.1.10" />
+            <button id="analyzeIpBtn" class="btn-primary px-5 py-2 text-sm shrink-0">Analisis IP</button>
+          </div>
+          <div id="ipResult" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Class</span><strong id="ipClass" class="block text-sm mt-1"></strong></div>
+            <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Type</span><strong id="ipType" class="block text-sm mt-1"></strong></div>
+            <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Scope</span><strong id="ipScope" class="block text-sm mt-1"></strong></div>
+            <div class="card-surface rounded-lg p-3"><span class="text-xs" style="color: var(--muted);">Default Mask</span><strong id="defaultMask" class="block text-sm mono mt-1"></strong></div>
+            <div class="card-surface rounded-lg p-3 sm:col-span-2"><span class="text-xs" style="color: var(--muted);">Binary</span><strong id="binaryIP" class="block text-xs sm:text-sm mono mt-1 break-all"></strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. VLSM CALCULATOR ==================== -->
+      <section id="vlsm" class="page space-y-4">
+        <div>
+          <h1 class="text-xl font-bold">VLSM Calculator</h1>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Pembagian subnet berdasarkan kebutuhan host dari yang terbesar.</p>
+        </div>
+        <div class="surface rounded-xl p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium mb-1" style="color: var(--muted);">Main Network</label>
+              <input id="vlsmNetwork" class="input-field mono" value="192.168.10.0/24" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1" style="color: var(--muted);">Kebutuhan Host (pisahkan dengan koma)</label>
+              <input id="vlsmHosts" class="input-field mono" value="100, 50, 25, 10" />
+            </div>
+          </div>
+          <button id="calcVlsmBtn" class="btn-primary px-5 py-2 text-sm">Hitung VLSM</button>
+          <div id="vlsmError" class="hidden p-3 rounded-lg border text-xs font-medium" style="color: var(--red); border-color: var(--red);"></div>
+          <div id="vlsmResult" class="hidden overflow-x-auto rounded-lg border" style="border-color: var(--border);">
+            <table class="w-full text-left text-xs min-w-[700px]">
+              <thead style="background: var(--bg-card);">
+                <tr>
+                  <th class="p-3">No</th><th class="p-3">Host</th><th class="p-3">CIDR</th><th class="p-3">Network</th>
+                  <th class="p-3">First Host</th><th class="p-3">Last Host</th><th class="p-3">Broadcast</th><th class="p-3">Usable</th>
+                </tr>
+              </thead>
+              <tbody id="vlsmTable" class="mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. LATIHAN & QUIZ ==================== -->
+      <section id="practice" class="page space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-bold">Latihan & Quiz TKJ</h1>
+            <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Skor latihan tersimpan otomatis di browser.</p>
+          </div>
+          <button id="resetProgressBtn" class="btn-secondary px-3 py-1.5 text-xs" style="color: var(--red);">Reset Semua Skor</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="surface rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold">Latihan Subnetting</h2>
+              <span class="text-xs font-semibold" style="color: var(--accent);">Skor: <span id="score">0</span>/<span id="answered">0</span></span>
+            </div>
+            <div class="card-surface rounded-lg p-4">
+              <div class="text-[11px] font-semibold uppercase" style="color: var(--muted);">Soal Network Address</div>
+              <h3 id="question" class="text-base font-bold mt-1">Tekan "Soal Baru" untuk memulai.</h3>
+            </div>
+            <input id="answerInput" class="input-field mono" placeholder="Contoh: 192.168.1.32" />
+            <div class="flex gap-2">
+              <button id="checkAnswerBtn" class="btn-primary flex-1 py-2 text-sm">Periksa Jawaban</button>
+              <button id="newQuestionBtn" class="btn-secondary px-4 py-2 text-sm">Soal Baru</button>
+            </div>
+            <div id="answerResult" class="hidden p-3 rounded-lg text-xs leading-relaxed border"></div>
+          </div>
+
+          <div class="surface rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold">Glossary Quiz</h2>
+              <span id="glossaryQuizScore" class="text-xs font-semibold" style="color: var(--accent);">Score: 0</span>
+            </div>
+            <div class="card-surface rounded-lg p-4">
+              <div id="glossaryQuizNumber" class="text-[11px] font-semibold uppercase" style="color: var(--muted);">PERTANYAAN</div>
+              <h3 id="glossaryQuizQuestion" class="text-sm font-bold mt-1">Tekan "Mulai / Soal Berikutnya" untuk mendapatkan soal.</h3>
+            </div>
+            <div id="glossaryQuizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <div id="glossaryQuizResult" class="hidden p-3 rounded-lg text-xs leading-relaxed border"></div>
+            <div class="flex gap-2">
+              <button id="nextGlossaryQuizBtn" class="btn-primary flex-1 py-2 text-sm">Mulai / Soal Berikutnya</button>
+              <button id="resetGlossaryQuizBtn" class="btn-secondary px-4 py-2 text-sm">Reset Quiz</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. MATERI JARINGAN ==================== -->
+      <section id="materi" class="page space-y-4">
+        <div>
+          <h1 class="text-xl font-bold">Materi Jaringan Dasar</h1>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Ringkasan konsep IPv4, Subnetting, CIDR, VLSM, dan Routing.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">IP Address</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Alamat logis 32-bit (IPv4) untuk mengidentifikasi perangkat dalam jaringan. Contoh: <strong class="mono">192.168.1.10</strong>.</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Subnet Mask</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Menentukan porsi network dan host pada alamat IPv4. Contoh: <strong class="mono">255.255.255.224 = /27</strong>.</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">CIDR</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Classless Inter-Domain Routing memakai notasi prefix untuk menentukan ukuran network, misalnya <strong class="mono">192.168.1.0/24</strong>.</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Rumus Host Usable</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Jumlah host yang bisa dipakai dihitung dengan rumus <strong class="mono">2^h - 2</strong> (h = jumlah bit host; dikurangi Network dan Broadcast).</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">VLSM</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Variable Length Subnet Mask memungkinkan pembagian subnet dengan ukuran berbeda sesuai kebutuhan host.</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Router & Gateway</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Router menghubungkan subnet yang berbeda dan menjadi default gateway saat paket dikirim ke luar LAN.</p></div>
+        </div>
+      </section>
+
+      <!-- ==================== 8B. MATERI DASAR KOMPUTER ==================== -->
+      <section id="komputer" class="page space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h1 class="text-xl font-bold">Materi Dasar Komputer</h1>
+            <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Klik salah satu topik untuk membaca poin ringkasan materi yang sering keluar di ujian TKJ.</p>
+          </div>
+          <span class="text-xs font-medium" style="color: var(--muted);">8 Topik</span>
+        </div>
+        <div class="surface rounded-xl p-5">
+          <div id="computerMaterialGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 9. TKJ GLOSSARY ==================== -->
+      <section id="glossary" class="page space-y-4">
+        <div>
+          <h1 class="text-xl font-bold">TKJ Glossary</h1>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Kamus istilah protokol, perangkat, dan layanan jaringan.</p>
+        </div>
+        <div class="surface rounded-xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="glossarySearch" type="search" class="input-field flex-1" placeholder="Cari DHCP, ICMP, Router, VLAN, DNS..." />
+            <div id="glossaryCategories" class="flex flex-wrap gap-1.5">
+              <button data-category="all" class="gl-cat-btn btn-primary px-3 py-1.5 text-xs">Semua (<span id="glossaryTotalCount">0</span>)</button>
+              <button data-category="Protocol" class="gl-cat-btn btn-secondary px-3 py-1.5 text-xs">Protocol</button>
+              <button data-category="Network" class="gl-cat-btn btn-secondary px-3 py-1.5 text-xs">Network</button>
+              <button data-category="Service" class="gl-cat-btn btn-secondary px-3 py-1.5 text-xs">Service</button>
+              <button data-category="Device" class="gl-cat-btn btn-secondary px-3 py-1.5 text-xs">Device</button>
+              <button data-category="Security" class="gl-cat-btn btn-secondary px-3 py-1.5 text-xs">Security</button>
+            </div>
+          </div>
+          <div id="glossaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 10. TOPOLOGI JARINGAN ==================== -->
+      <section id="topology" class="page space-y-4">
+        <div>
+          <h1 class="text-xl font-bold">Topologi Jaringan</h1>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Klik salah satu kartu untuk membaca kelebihan, kekurangan, dan contoh penggunaannya.</p>
+        </div>
+        <div id="topologyCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ==================== 11. TENTANG ==================== -->
+      <section id="tentang" class="page space-y-4">
+        <div>
+          <h1 class="text-xl font-bold">Tentang NetTools TKJ</h1>
+          <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Aplikasi pembelajaran jaringan untuk siswa Teknik Komputer dan Jaringan (TKJ).</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="md:col-span-2 surface rounded-xl p-5 space-y-3 text-sm leading-relaxed" style="color: var(--muted);">
+            <h2 class="text-base font-bold" style="color: var(--text);">Deskripsi Aplikasi</h2>
+            <p><strong style="color: var(--text);">NetTools TKJ</strong> menggabungkan kalkulator IPv4 (Subnet, CIDR, VLSM, IP Analyzer), materi dasar komputer, kamus 71 istilah TKJ, latihan soal dengan penyimpanan skor, serta Lab Simulator Jaringan dengan dukungan mode terang dan gelap.</p>
+            <p>Dibangun menggunakan HTML, CSS, dan JavaScript standar agar mudah dijalankan langsung di browser maupun di-hosting secara statis.</p>
+          </div>
+          <div class="surface rounded-xl p-5 space-y-2.5 text-sm">
+            <h2 class="text-base font-bold">Pembuat Aplikasi</h2>
+            <div class="card-surface rounded-lg p-3 space-y-1.5 text-xs">
+              <div><span style="color: var(--muted);">Pengembang:</span> <strong class="block text-sm mt-0.5">Ilham Saputra</strong></div>
+              <div><span style="color: var(--muted);">Bidang:</span> <strong class="block mt-0.5">Teknik Komputer dan Jaringan (TKJ)</strong></div>
+              <div><span style="color: var(--muted);">Versi:</span> <strong class="block mt-0.5">2.1 (Simulasi + CLI)</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="surface rounded-xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b pb-3" style="border-color: var(--border);">
+        <div>
+          <h2 id="modalTitleBox" class="text-base font-bold"></h2>
+          <p id="modalSubBox" class="text-xs mt-0.5" style="color: var(--muted);"></p>
+        </div>
+        <button id="closeDetailModalBtn" class="btn-secondary px-2.5 py-1 text-xs">Tutup</button>
+      </div>
+      <div id="modalBodyBox" class="space-y-3 text-sm leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 surface px-4 py-2.5 rounded-lg text-xs font-semibold"></div>
+
+  <script>
+    // ==================== UTILITIES & IP MATH ====================
+    function validIP(ip) {
+      const parts = (ip || '').trim().split('.');
+      if (parts.length !== 4) return false;
+      return parts.every(p => /^\d+$/.test(p) && Number(p) >= 0 && Number(p) <= 255);
+    }
+    function ipToNumber(parts) {
+      return (parts[0] * 16777216 + parts[1] * 65536 + parts[2] * 256 + parts[3]) >>> 0;
+    }
+    function numberToIP(num) {
+      return [(num >>> 24) & 255, (num >>> 16) & 255, (num >>> 8) & 255, num & 255].join('.');
+    }
+    function createMask(cidr) {
+      const c = Math.max(0, Math.min(32, Number(cidr)));
+      const mask = c === 0 ? 0 : (0xffffffff << (32 - c)) >>> 0;
+      return numberToIP(mask);
+    }
+    function wildcardMask(cidr) {
+      return createMask(cidr).split('.').map(x => 255 - Number(x)).join('.');
+    }
+    function getNetworkAddress(ip, cidr) {
+      const ipN = ipToNumber(ip.split('.').map(Number));
+      const maskN = ipToNumber(createMask(cidr).split('.').map(Number));
+      return numberToIP((ipN & maskN) >>> 0);
+    }
+    function sameSubnet(ip1, cidr1, ip2, cidr2) {
+      if (!validIP(ip1) || !validIP(ip2)) return false;
+      const c = Math.min(Number(cidr1), Number(cidr2));
+      return getNetworkAddress(ip1, c) === getNetworkAddress(ip2, c);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+      }, 2400);
+    }
+
+    // ==================== THEME (DUAL MODE) ====================
+    const SUN_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
+    const MOON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeIconWrap').innerHTML = theme === 'dark' ? SUN_SVG : MOON_SVG;
+      document.getElementById('themeLabel').textContent = theme === 'dark' ? 'Light' : 'Dark';
+      try { localStorage.setItem('nettools_theme', theme); } catch (e) {}
+    }
+
+    // ==================== NAVIGATION ====================
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
+      document.querySelectorAll('#mainNav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (pageId === 'simulator') renderSimulator();
+    }
+
+    // ==================== MODAL SYSTEM ====================
+    function openModal(title, subtitle, bodyHtml) {
+      document.getElementById('modalTitleBox').textContent = title;
+      document.getElementById('modalSubBox').textContent = subtitle;
+      document.getElementById('modalBodyBox').innerHTML = bodyHtml;
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    // ==================== DATA ====================
+    const networkInfo = {
+      internet: { title: 'Internet', sub: 'Wide Area Network', desc: 'Jaringan global yang menghubungkan jutaan jaringan di seluruh dunia.', funcs: ['Menghubungkan jaringan lintas lokasi.', 'Menyediakan akses ke layanan Web, DNS, Email, dan Cloud.'] },
+      router: { title: 'Router', sub: 'Layer 3 Device / Gateway', desc: 'Menghubungkan subnet/jaringan yang berbeda dan menentukan jalur paket data.', funcs: ['Routing paket antarjaringan.', 'Menjadi Default Gateway bagi client LAN.', 'Melakukan NAT ke jaringan luar.'] },
+      switch: { title: 'Switch', sub: 'Layer 2 Device / LAN', desc: 'Menghubungkan banyak perangkat dalam satu LAN menggunakan MAC Address.', funcs: ['Meneruskan frame secara selektif berdasarkan MAC.', 'Mengurangi collision domain dibanding hub.'] },
+      client: { title: 'Client', sub: 'End Device', desc: 'Perangkat pengguna yang mengakses layanan server maupun internet.', funcs: ['Mengirim request dan menerima data.', 'Memakai IPv4, Subnet Mask, dan Gateway untuk komunikasi.'] },
+      server: { title: 'Server', sub: 'Service Provider', desc: 'Komputer penyedia layanan jaringan bagi client.', funcs: ['Menjalankan Web, DNS, DHCP, atau File Server.', 'Menyimpan dan melayani permintaan data.'] },
+      wireless: { title: 'Access Point', sub: 'Wireless LAN (WLAN)', desc: 'Menyediakan koneksi Wi-Fi agar perangkat nirkabel terhubung ke LAN.', funcs: ['Memancarkan SSID.', 'Menjembatani client wireless ke jaringan kabel switch.'] }
+    };
+    function openNetworkModal(type) {
+      const d = networkInfo[type];
+      if (!d) return;
+      openModal(d.title, d.sub, `
+        <p>${d.desc}</p>
+        <div><strong class="block text-xs uppercase mb-1" style="color:var(--accent)">Fungsi Utama:</strong>
+        <ul class="list-disc pl-5 space-y-1 text-xs" style="color:var(--muted)">${d.funcs.map(f => `<li>${f}</li>`).join('')}</ul></div>
+      `);
+    }
+
+    const computerMaterialData = [
+      { id: 'hardware', title: 'Hardware', tag: 'Komponen PC', desc: 'Perangkat keras input, proses, dan output komputer.', points: [['Input', 'Keyboard, mouse, scanner, mikrofon.'], ['Process', 'CPU / Processor yang mengolah instruksi.'], ['Output', 'Monitor, printer, speaker.']] },
+      { id: 'cpu', title: 'CPU & Processor', tag: 'Processing', desc: 'ALU, CU, core, dan clock speed pemrosesan instruksi.', points: [['ALU', 'Menangani operasi aritmetika dan logika.'], ['CU', 'Mengendalikan jalannya instruksi di CPU.'], ['Multi-core', 'Menjalankan banyak proses secara paralel.']] },
+      { id: 'ram', title: 'RAM & ROM', tag: 'Memory', desc: 'Perbedaan memori sementara (volatile) dan firmware.', points: [['RAM', 'Menyimpan data program aktif; isi hilang saat daya mati.'], ['ROM', 'Menyimpan firmware dasar yang tetap tersimpan tanpa daya.']] },
+      { id: 'storage', title: 'Storage', tag: 'Penyimpanan', desc: 'Perbedaan HDD magnetik, SSD SATA, dan NVMe PCIe.', points: [['HDD', 'Memakai piringan magnetik mekanis.'], ['SSD & NVMe', 'Memakai chip flash; NVMe lewat jalur PCIe berkecepatan tinggi.']] },
+      { id: 'motherboard', title: 'Motherboard', tag: 'Mainboard', desc: 'Papan sirkuit utama penghubung CPU, RAM, PCIe, dan storage.', points: [['Slot RAM & PCIe', 'Tempat modul memori dan kartu ekspansi/GPU.'], ['SATA & M.2', 'Konektor untuk media penyimpanan.']] },
+      { id: 'psu', title: 'PSU', tag: 'Power Supply', desc: 'Mengubah arus AC listrik PLN menjadi DC untuk komponen PC.', points: [['Fungsi', 'Menyuplai tegangan stabil ke motherboard, CPU, dan drive.'], ['Kapasitas Watt', 'Harus mencukupi total kebutuhan daya sistem.']] },
+      { id: 'bios', title: 'BIOS / UEFI', tag: 'Booting', desc: 'Firmware awal, proses POST, dan pengaturan boot order.', points: [['POST', 'Power-On Self-Test memeriksa hardware saat PC dinyalakan.'], ['UEFI', 'Pengganti BIOS modern dengan antarmuka grafis dan dukungan GPT.']] },
+      { id: 'os', title: 'Sistem Operasi', tag: 'Software', desc: 'Pengelola hardware, driver, proses, dan file system.', points: [['Fungsi OS', 'Menjembatani pengguna/aplikasi dengan perangkat keras.'], ['Driver', 'Perangkat lunak penerjemah antara OS dan hardware tertentu.']] }
+    ];
+
+    function renderComputerMaterials() {
+      const grid = document.getElementById('computerMaterialGrid');
+      grid.innerHTML = computerMaterialData.map(m => `
+        <button data-comp-id="${m.id}" class="card-surface rounded-lg p-3.5 text-left hover:border-blue-500 transition cursor-pointer">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <h3 class="font-semibold text-sm">${m.title}</h3>
+            <span class="text-[10px] font-medium px-2 py-0.5 rounded border" style="border-color: var(--border); color: var(--muted);">${m.tag}</span>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--muted);">${m.desc}</p>
+        </button>
+      `).join('');
+    }
+
+    const glossaryData = [
+      // Protocol (17)
+      { term: 'TCP', full: 'Transmission Control Protocol', cat: 'Protocol', desc: 'Protokol transport berorientasi koneksi dengan jaminan pengiriman data terurut dan andal.' },
+      { term: 'UDP', full: 'User Datagram Protocol', cat: 'Protocol', desc: 'Protokol transport tanpa koneksi dengan overhead rendah dan pengiriman cepat.' },
+      { term: 'IP', full: 'Internet Protocol', cat: 'Protocol', desc: 'Protokol pengalamatan logis (IPv4/IPv6) dan pengiriman paket antarjaringan.' },
+      { term: 'ICMP', full: 'Internet Control Message Protocol', cat: 'Protocol', desc: 'Protokol pesan kontrol dan diagnostik jaringan yang digunakan oleh perintah ping dan traceroute.' },
+      { term: 'ARP', full: 'Address Resolution Protocol', cat: 'Protocol', desc: 'Mencari MAC Address yang berpasangan dengan sebuah IP Address di jaringan lokal (LAN).' },
+      { term: 'IGMP', full: 'Internet Group Management Protocol', cat: 'Protocol', desc: 'Protokol IPv4 untuk mengelola keanggotaan host pada grup multicast.' },
+      { term: 'HTTP', full: 'Hypertext Transfer Protocol', cat: 'Protocol', desc: 'Protokol aplikasi untuk pertukaran halaman web antara browser dan web server.' },
+      { term: 'HTTPS', full: 'Hypertext Transfer Protocol Secure', cat: 'Protocol', desc: 'HTTP yang dilindungi enkripsi TLS/SSL agar data web aman dari penyadapan.' },
+      { term: 'FTP', full: 'File Transfer Protocol', cat: 'Protocol', desc: 'Protokol standar untuk mengunggah (upload) dan mengunduh (download) file ke server.' },
+      { term: 'SFTP', full: 'SSH File Transfer Protocol', cat: 'Protocol', desc: 'Protokol transfer file aman yang berjalan melalui jalur terenkripsi SSH.' },
+      { term: 'TFTP', full: 'Trivial File Transfer Protocol', cat: 'Protocol', desc: 'Protokol transfer file sederhana berbasis UDP tanpa autentikasi, sering dipakai untuk boot jaringan.' },
+      { term: 'SSH', full: 'Secure Shell', cat: 'Protocol', desc: 'Protokol akses remote terminal dan administrasi server secara terenkripsi.' },
+      { term: 'Telnet', full: 'Teletype Network', cat: 'Protocol', desc: 'Protokol remote terminal berbasis teks tanpa enkripsi (digantikan oleh SSH).' },
+      { term: 'SMTP', full: 'Simple Mail Transfer Protocol', cat: 'Protocol', desc: 'Protokol standar untuk mengirim email antar mail server atau dari client ke server.' },
+      { term: 'POP3', full: 'Post Office Protocol v3', cat: 'Protocol', desc: 'Protokol pengambil email dari server yang umumnya mengunduh pesan ke perangkat lokal.' },
+      { term: 'IMAP', full: 'Internet Message Access Protocol', cat: 'Protocol', desc: 'Protokol pengambil email yang menyinkronkan folder dan pesan langsung di server.' },
+      { term: 'SNMP', full: 'Simple Network Management Protocol', cat: 'Protocol', desc: 'Protokol pemantauan dan pengelolaan perangkat jaringan (router, switch, server).' },
+      { term: 'NTP', full: 'Network Time Protocol', cat: 'Protocol', desc: 'Protokol sinkronisasi jam sistem antarperangkat komputer melalui jaringan.' },
+      { term: 'PPP', full: 'Point-to-Point Protocol', cat: 'Protocol', desc: 'Protokol link data untuk koneksi langsung antara dua node (point-to-point).' },
+      { term: 'PPPoE', full: 'Point-to-Point Protocol over Ethernet', cat: 'Protocol', desc: 'Enkapsulasi PPP di atas Ethernet, umum digunakan pada koneksi broadband ISP.' },
+      { term: 'VoIP', full: 'Voice over Internet Protocol', cat: 'Protocol', desc: 'Teknologi komunikasi suara melalui jaringan berbasis IP.' },
+      { term: 'SIP', full: 'Session Initiation Protocol', cat: 'Protocol', desc: 'Protokol pensinyalan untuk memulai, mengatur, dan mengakhiri panggilan VoIP atau video.' },
+
+      // Network, Routing & Switching (16)
+      { term: 'LAN', full: 'Local Area Network', cat: 'Network', desc: 'Jaringan area lokal seperti ruang laboratorium komputer, sekolah, atau kantor.' },
+      { term: 'WLAN', full: 'Wireless Local Area Network', cat: 'Network', desc: 'Jaringan area lokal nirkabel yang menggunakan teknologi gelombang radio Wi-Fi.' },
+      { term: 'MAN', full: 'Metropolitan Area Network', cat: 'Network', desc: 'Jaringan yang menghubungkan beberapa lokasi dalam satu wilayah kota.' },
+      { term: 'WAN', full: 'Wide Area Network', cat: 'Network', desc: 'Jaringan berskala geografis luas yang menghubungkan jaringan antar kota atau negara.' },
+      { term: 'PAN', full: 'Personal Area Network', cat: 'Network', desc: 'Jaringan jarak dekat antarperangkat pribadi seperti Bluetooth atau hotspot ponsel.' },
+      { term: 'CIDR', full: 'Classless Inter-Domain Routing', cat: 'Network', desc: 'Metode pengalamatan IP dengan notasi prefix (/24, /27) tanpa terikat kelas tradisional.' },
+      { term: 'VLSM', full: 'Variable Length Subnet Mask', cat: 'Network', desc: 'Teknik membagi jaringan menjadi subnet berukuran berbeda sesuai kebutuhan jumlah host.' },
+      { term: 'NAT', full: 'Network Address Translation', cat: 'Network', desc: 'Mekanisme menerjemahkan IP private lokal menjadi IP public saat mengakses internet.' },
+      { term: 'VLAN', full: 'Virtual Local Area Network', cat: 'Network', desc: 'Memisahkan segmen broadcast domain secara logis pada infrastruktur switch.' },
+      { term: 'STP', full: 'Spanning Tree Protocol', cat: 'Network', desc: 'Protokol Layer 2 untuk mencegah loop jaringan pada topologi switch yang memiliki jalur ganda.' },
+      { term: 'OSPF', full: 'Open Shortest Path First', cat: 'Network', desc: 'Protokol dynamic routing berbasis link-state yang mencari jalur tercepat di dalam AS.' },
+      { term: 'RIP', full: 'Routing Information Protocol', cat: 'Network', desc: 'Protokol dynamic routing berbasis distance-vector yang menggunakan jumlah hop sebagai metrik.' },
+      { term: 'BGP', full: 'Border Gateway Protocol', cat: 'Network', desc: 'Protokol routing utama antar Autonomous System (AS) di tulang punggung internet.' },
+      { term: 'MAC', full: 'Media Access Control', cat: 'Network', desc: 'Alamat fisik permanen (48-bit heksadesimal) yang tertanam pada kartu jaringan (NIC).' },
+      { term: 'MTU', full: 'Maximum Transmission Unit', cat: 'Network', desc: 'Ukuran paket data maksimum (dalam byte) yang dapat dikirim dalam satu frame jaringan.' },
+      { term: 'TTL', full: 'Time To Live', cat: 'Network', desc: 'Batas jumlah hop router yang boleh dilewati paket IP agar tidak berputar selamanya.' },
+      { term: 'QoS', full: 'Quality of Service', cat: 'Network', desc: 'Pengaturan prioritas bandwidth agar trafik penting seperti suara atau video tetap lancar.' },
+      { term: 'SSID', full: 'Service Set Identifier', cat: 'Network', desc: 'Nama identitas jaringan Wi-Fi yang dipancarkan oleh Access Point.' },
+
+      // Service & System (11)
+      { term: 'DHCP', full: 'Dynamic Host Configuration Protocol', cat: 'Service', desc: 'Layanan pemberi IP Address, Subnet Mask, Gateway, dan DNS otomatis kepada client.' },
+      { term: 'DNS', full: 'Domain Name System', cat: 'Service', desc: 'Layanan penerjemah nama domain (contoh: sekolah.sch.id) menjadi alamat IP.' },
+      { term: 'CLI', full: 'Command Line Interface', cat: 'Service', desc: 'Antarmuka konfigurasi perangkat atau sistem operasi berbasis teks perintah.' },
+      { term: 'GUI', full: 'Graphical User Interface', cat: 'Service', desc: 'Antarmuka pengguna berbasis grafis (menu, tombol, jendela visual).' },
+      { term: 'BIOS', full: 'Basic Input/Output System', cat: 'Service', desc: 'Firmware awal komputer untuk menginisialisasi hardware dan menjalankan POST sebelum booting OS.' },
+      { term: 'UEFI', full: 'Unified Extensible Firmware Interface', cat: 'Service', desc: 'Firmware modern pengganti BIOS dengan dukungan partisi GPT dan keamanan Secure Boot.' },
+      { term: 'POST', full: 'Power-On Self-Test', cat: 'Service', desc: 'Pemeriksaan otomatis kondisi hardware dasar sesaat setelah komputer dinyalakan.' },
+      { term: 'RAID', full: 'Redundant Array of Independent Disks', cat: 'Service', desc: 'Teknologi penggabungan beberapa disk untuk meningkatkan keandalan data atau kecepatan.' },
+      { term: 'SMB', full: 'Server Message Block', cat: 'Service', desc: 'Protokol berbagi file dan printer dalam jaringan lokal (umum di Windows/Samba).' },
+      { term: 'LDAP', full: 'Lightweight Directory Access Protocol', cat: 'Service', desc: 'Protokol akses layanan direktori terpusat seperti manajemen akun pengguna jaringan.' },
+      { term: 'ISP', full: 'Internet Service Provider', cat: 'Service', desc: 'Perusahaan penyedia layanan sambungan akses internet ke pelanggan.' },
+
+      // Device & Hardware (11)
+      { term: 'NIC', full: 'Network Interface Card', cat: 'Device', desc: 'Kartu/port antarmuka jaringan (LAN atau Wi-Fi) yang menghubungkan komputer ke jaringan.' },
+      { term: 'AP', full: 'Access Point', cat: 'Device', desc: 'Perangkat pemancar sinyal Wi-Fi yang menghubungkan client nirkabel ke jaringan LAN kabel.' },
+      { term: 'UTP', full: 'Unshielded Twisted Pair', cat: 'Device', desc: 'Kabel pasangan berpilin tanpa pelindung foil yang paling umum dipakai pada jaringan LAN.' },
+      { term: 'RJ-45', full: 'Registered Jack 45', cat: 'Device', desc: 'Konektor standar 8-pin yang dipasang pada ujung kabel UTP/STP untuk port Ethernet.' },
+      { term: 'FO', full: 'Fiber Optic', cat: 'Device', desc: 'Media transmisi serat kaca/plastik yang menghantarkan data menggunakan pulsa cahaya berkecepatan tinggi.' },
+      { term: 'SFP', full: 'Small Form-factor Pluggable', cat: 'Device', desc: 'Modul transceiver modular pada switch/router untuk menyambungkan kabel fiber optic.' },
+      { term: 'ONT', full: 'Optical Network Terminal', cat: 'Device', desc: 'Perangkat di sisi pelanggan yang mengubah sinyal optik fiber menjadi Ethernet/Wi-Fi.' },
+      { term: 'OLT', full: 'Optical Line Terminal', cat: 'Device', desc: 'Perangkat pusat penyedia di sisi ISP yang mengatur distribusi jaringan fiber ke banyak ONT.' },
+      { term: 'PoE', full: 'Power over Ethernet', cat: 'Device', desc: 'Teknologi penyaluran daya listrik sekaligus data melalui satu kabel Ethernet UTP.' },
+      { term: 'PSU', full: 'Power Supply Unit', cat: 'Device', desc: 'Komponen pengubah arus listrik AC menjadi DC yang dibutuhkan perangkat keras komputer.' },
+      { term: 'NVMe', full: 'Non-Volatile Memory Express', cat: 'Device', desc: 'Antarmuka penyimpanan SSD berkecepatan tinggi yang terhubung langsung ke jalur PCIe.' },
+
+      // Security (9)
+      { term: 'SSL / TLS', full: 'Secure Sockets Layer / Transport Layer Security', cat: 'Security', desc: 'Protokol kriptografi untuk mengenkripsi komunikasi data antara client dan server.' },
+      { term: 'VPN', full: 'Virtual Private Network', cat: 'Security', desc: 'Terowongan koneksi terenkripsi melalui jaringan publik agar komunikasi privat tetap aman.' },
+      { term: 'DMZ', full: 'Demilitarized Zone', cat: 'Security', desc: 'Subjaringan terisolasi untuk menempatkan server publik (Web/Mail) demi melindungi jaringan internal.' },
+      { term: 'ACL', full: 'Access Control List', cat: 'Security', desc: 'Daftar aturan filter pada router/firewall untuk mengizinkan atau memblokir trafik tertentu.' },
+      { term: 'WPA3', full: 'Wi-Fi Protected Access 3', cat: 'Security', desc: 'Standar keamanan enkripsi jaringan Wi-Fi modern pengganti WPA2.' },
+      { term: 'RADIUS', full: 'Remote Authentication Dial-In User Service', cat: 'Security', desc: 'Protokol autentikasi, otorisasi, dan pencatatan akses pengguna jaringan secara terpusat.' },
+      { term: 'IDS / IPS', full: 'Intrusion Detection / Prevention System', cat: 'Security', desc: 'Sistem pemantau dan pencegah serangan atau aktivitas mencurigakan di dalam jaringan.' },
+      { term: 'DDoS', full: 'Distributed Denial of Service', cat: 'Security', desc: 'Serangan membanjiri server dengan trafik palsu dari banyak sumber agar layanan lumpuh.' },
+      { term: 'MITM', full: 'Man-in-the-Middle', cat: 'Security', desc: 'Teknik penyadapan atau manipulasi komunikasi dengan menyusup di tengah dua pihak.' }
+    ];
+    let glossaryCat = 'all';
+
+    function renderGlossary() {
+      const totalEl = document.getElementById('glossaryTotalCount');
+      if (totalEl) totalEl.textContent = glossaryData.length;
+      const q = (document.getElementById('glossarySearch').value || '').trim().toLowerCase();
+      const filtered = glossaryData.filter(g => (glossaryCat === 'all' || g.cat === glossaryCat) && (`${g.term} ${g.full} ${g.desc}`).toLowerCase().includes(q));
+      const box = document.getElementById('glossaryList');
+      if (!filtered.length) {
+        box.innerHTML = `<div class="col-span-full text-center py-8 text-sm" style="color: var(--muted);">Istilah tidak ditemukan.</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(g => `
+        <button data-term="${g.term}" class="card-surface rounded-lg p-4 text-left hover:border-blue-500 transition cursor-pointer">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <strong class="text-sm font-bold">${g.term}</strong>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded border" style="border-color: var(--border); color: var(--muted);">${g.cat}</span>
+          </div>
+          <div class="text-xs font-semibold mb-1.5" style="color: var(--accent);">${g.full}</div>
+          <p class="text-[13px] leading-relaxed" style="color: var(--muted);">${g.desc}</p>
+        </button>
+      `).join('');
+    }
+
+    const topologyList = [
+      { id: 'star', title: 'Topologi Star', sub: 'Terpusat di Switch/Hub', desc: 'Semua perangkat terhubung ke satu titik pusat (Switch). Mudah dikelola dan satu kabel putus tidak mematikan jaringan lain.', pros: ['Troubleshooting dan tambah PC mudah', 'Satu kabel putus tidak mengganggu PC lain'], cons: ['Jika Switch pusat mati, seluruh segmen terputus', 'Butuh lebih banyak kabel'] },
+      { id: 'bus', title: 'Topologi Bus', sub: 'Satu kabel utama (Backbone)', desc: 'Semua node berbagi satu jalur kabel utama dengan terminator di kedua ujungnya.', pros: ['Hemat kabel untuk skala kecil', 'Struktur sederhana'], cons: ['Kabel utama putus melumpuhkan jaringan', 'Rentan tabrakan data (collision)'] },
+      { id: 'ring', title: 'Topologi Ring', sub: 'Membentuk lingkaran tertutup', desc: 'Setiap perangkat terhubung ke dua perangkat tetangga membentuk cincin.', pros: ['Aliran data teratur satu arah', 'Tidak butuh switch pusat'], cons: ['Gangguan satu node dapat memutus loop', 'Sulit menambah node baru'] },
+      { id: 'mesh', title: 'Topologi Mesh', sub: 'Banyak jalur cadangan', desc: 'Setiap node saling terhubung langsung untuk memberikan redundansi maksimal.', pros: ['Keandalan sangat tinggi (ada jalur cadangan)', 'Keamanan jalur lebih baik'], cons: ['Biaya kabel dan port sangat tinggi', 'Instalasi kompleks'] }
+    ];
+    function renderTopologies() {
+      document.getElementById('topologyCardsGrid').innerHTML = topologyList.map(t => `
+        <button data-topo-id="${t.id}" class="surface rounded-xl p-4 text-left hover:border-blue-500 transition cursor-pointer space-y-2">
+          <div class="flex items-center justify-between">
+            <div><h3 class="font-bold text-sm">${t.title}</h3><p class="text-xs" style="color: var(--muted);">${t.sub}</p></div>
+            <span class="text-xs font-semibold" style="color: var(--accent);">Detail</span>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--muted);">${t.desc}</p>
+        </button>
+      `).join('');
+    }
+
+    // ==================== LAB SIMULATOR ====================
+    const NODE_ICONS_SVG = {
+      pc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+      switch: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="10" y1="12" x2="10.01" y2="12"/><line x1="14" y1="12" x2="18" y2="12"/></svg>',
+      router: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="21"/></svg>',
+      server: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>',
+      ap: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>'
+    };
+    let simNodes = [];
+    let simLinks = [];
+    let simSelectedId = null;
+    let simLinkMode = false;
+    let simUnlinkMode = false;
+    let simLinkFirstId = null;
+    let simDraggingId = null;
+    let simNextSeq = 1;
+
+    function loadPreset(type) {
+      simLinkMode = false;
+      simUnlinkMode = false;
+      simLinkFirstId = null;
+      document.getElementById('linkModeBtn').style.borderColor = 'var(--border)';
+      document.getElementById('unlinkModeBtn').style.borderColor = 'var(--border)';
+
+      if (type === 'lan') {
+        simNodes = [
+          { id: 1, type: 'switch', name: 'Switch-Lab', x: 50, y: 48, ip: '', cidr: 24, gw: '' },
+          { id: 2, type: 'pc', name: 'PC-1', x: 20, y: 25, ip: '192.168.1.10', cidr: 24, gw: '192.168.1.1' },
+          { id: 3, type: 'pc', name: 'PC-2', x: 20, y: 72, ip: '192.168.1.11', cidr: 24, gw: '192.168.1.1' },
+          { id: 4, type: 'server', name: 'Server-Web', x: 80, y: 48, ip: '192.168.1.2', cidr: 24, gw: '192.168.1.1' }
+        ];
+        simLinks = [{ a: 1, b: 2 }, { a: 1, b: 3 }, { a: 1, b: 4 }];
+        simNextSeq = 5;
+        showToast('Preset LAN Dasar dimuat (192.168.1.0/24).');
+      } else if (type === 'router') {
+        simNodes = [
+          { id: 1, type: 'router', name: 'Router-Core', x: 50, y: 24, ip: '192.168.1.1', cidr: 24, ip2: '192.168.2.1', cidr2: 24, gw: '' },
+          { id: 2, type: 'switch', name: 'Switch-A', x: 24, y: 55, ip: '', cidr: 24, gw: '' },
+          { id: 3, type: 'switch', name: 'Switch-B', x: 76, y: 55, ip: '', cidr: 24, gw: '' },
+          { id: 4, type: 'pc', name: 'PC-Guru', x: 16, y: 82, ip: '192.168.1.10', cidr: 24, gw: '192.168.1.1' },
+          { id: 5, type: 'server', name: 'Server-Ujian', x: 84, y: 82, ip: '192.168.2.50', cidr: 24, gw: '192.168.2.1' }
+        ];
+        simLinks = [{ a: 1, b: 2 }, { a: 1, b: 3 }, { a: 2, b: 4 }, { a: 3, b: 5 }];
+        simNextSeq = 6;
+        showToast('Preset Multi-Subnet + Router dimuat.');
+      } else if (type === 'troubleshoot') {
+        simNodes = [
+          { id: 1, type: 'router', name: 'Router-1', x: 50, y: 25, ip: '192.168.10.1', cidr: 24, ip2: '', cidr2: 24, gw: '' },
+          { id: 2, type: 'switch', name: 'Switch-1', x: 50, y: 56, ip: '', cidr: 24, gw: '' },
+          { id: 3, type: 'pc', name: 'PC-Siswa', x: 22, y: 80, ip: '192.168.20.15', cidr: 24, gw: '192.168.10.1' },
+          { id: 4, type: 'server', name: 'Server-Lokal', x: 78, y: 80, ip: '192.168.10.5', cidr: 24, gw: '192.168.10.1' }
+        ];
+        simLinks = [{ a: 1, b: 2 }, { a: 2, b: 3 }, { a: 2, b: 4 }];
+        simNextSeq = 5;
+        showToast('Perbaiki IP PC-Siswa agar terhubung ke Server-Lokal.');
+      }
+      simSelectedId = simNodes[0] ? simNodes[0].id : null;
+      renderSimulator();
+    }
+
+    function renderSimulator() {
+      const svg = document.getElementById('simSvg');
+      const layer = document.getElementById('simNodesLayer');
+      document.getElementById('simNodeCount').textContent = `${simNodes.length} Node, ${simLinks.length} Kabel`;
+
+      svg.innerHTML = simLinks.map((l, idx) => {
+        const na = simNodes.find(n => n.id === l.a);
+        const nb = simNodes.find(n => n.id === l.b);
+        if (!na || !nb) return '';
+        const isWifi = na.type === 'ap' || nb.type === 'ap';
+        const strokeColor = simUnlinkMode ? 'var(--red)' : 'var(--accent)';
+        const hitLine = `<line data-link-idx="${idx}" x1="${na.x}%" y1="${na.y}%" x2="${nb.x}%" y2="${nb.y}%" stroke="transparent" stroke-width="14" style="cursor:${simUnlinkMode ? 'pointer' : 'default'};" />`;
+        const visLine = `<line x1="${na.x}%" y1="${na.y}%" x2="${nb.x}%" y2="${nb.y}%" stroke="${strokeColor}" stroke-width="2" ${isWifi ? 'stroke-dasharray="5 5"' : ''} class="pointer-events-none" />`;
+        return visLine + hitLine;
+      }).join('');
+
+      layer.innerHTML = simNodes.map(n => {
+        const isSel = n.id === simSelectedId || n.id === simLinkFirstId;
+        let subText = (n.type === 'switch' || n.type === 'ap') ? n.type.toUpperCase() : (n.ip ? `${n.ip}/${n.cidr}` : 'Belum ada IP');
+        if (n.type === 'router' && n.ip2) subText = `${n.ip} | ${n.ip2}`;
+        return `
+          <div data-node-id="${n.id}" class="sim-node surface rounded-lg px-2.5 py-2 flex flex-col items-center min-w-[82px] pointer-events-auto ${isSel ? 'selected' : ''}" style="left:${n.x}%; top:${n.y}%; z-index:10;">
+            <div style="color: var(--accent);">${NODE_ICONS_SVG[n.type] || NODE_ICONS_SVG.pc}</div>
+            <strong class="text-[11px] mt-1 whitespace-nowrap">${n.name}</strong>
+            <span class="text-[9px] mono whitespace-nowrap" style="color: var(--muted);">${subText}</span>
+          </div>`;
+      }).join('');
+
+      const ipNodes = simNodes.filter(n => n.type !== 'switch' && n.type !== 'ap');
+      const srcSel = document.getElementById('pingSourceSelect');
+      const tgtSel = document.getElementById('pingTargetSelect');
+      const prevSrc = srcSel.value;
+      const prevTgt = tgtSel.value;
+
+      const opts = ipNodes.map(n => `<option value="${n.id}">${n.name} (${n.ip || 'No IP'})</option>`).join('');
+      srcSel.innerHTML = opts || '<option value="">-</option>';
+      tgtSel.innerHTML = opts || '<option value="">-</option>';
+      if (ipNodes.some(n => String(n.id) === prevSrc)) srcSel.value = prevSrc;
+      else if (ipNodes[0]) srcSel.value = ipNodes[0].id;
+      if (ipNodes.some(n => String(n.id) === prevTgt)) tgtSel.value = prevTgt;
+      else if (ipNodes[ipNodes.length - 1]) tgtSel.value = ipNodes[ipNodes.length - 1].id;
+
+      renderSimInspector();
+    }
+
+    function renderSimInspector() {
+      const empty = document.getElementById('simInspectorEmpty');
+      const form = document.getElementById('simInspectorForm');
+      const delBtn = document.getElementById('simDeleteNodeBtn');
+      const node = simNodes.find(n => n.id === simSelectedId);
+
+      if (!node) {
+        empty.classList.remove('hidden');
+        form.classList.add('hidden');
+        delBtn.classList.add('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      form.classList.remove('hidden');
+      delBtn.classList.remove('hidden');
+
+      document.getElementById('simNodeName').value = node.name;
+      const ipFields = document.getElementById('simIpFields');
+      const gwWrap = document.getElementById('simGatewayWrap');
+      const if2Wrap = document.getElementById('simRouterIf2Wrap');
+      const ip1Label = document.getElementById('simIp1Label');
+
+      if (node.type === 'switch' || node.type === 'ap') {
+        ipFields.classList.add('hidden');
+      } else {
+        ipFields.classList.remove('hidden');
+        document.getElementById('simNodeIp').value = node.ip || '';
+        document.getElementById('simNodeCidr').value = node.cidr || 24;
+        if (node.type === 'router') {
+          ip1Label.textContent = 'Interface Fa0/0';
+          gwWrap.classList.add('hidden');
+          if2Wrap.classList.remove('hidden');
+          document.getElementById('simNodeIp2').value = node.ip2 || '';
+          document.getElementById('simNodeCidr2').value = node.cidr2 || 24;
+        } else {
+          ip1Label.textContent = 'IPv4 Address';
+          gwWrap.classList.remove('hidden');
+          if2Wrap.classList.add('hidden');
+          document.getElementById('simNodeGw').value = node.gw || '';
+        }
+      }
+    }
+
+    function findNetworkPath(startId, endId) {
+      const queue = [[startId]];
+      const visited = new Set([startId]);
+      while (queue.length > 0) {
+        const path = queue.shift();
+        const curr = path[path.length - 1];
+        if (curr === endId) return path;
+        const neighbors = simLinks.filter(l => l.a === curr || l.b === curr).map(l => (l.a === curr ? l.b : l.a));
+        for (const nb of neighbors) {
+          if (!visited.has(nb)) {
+            visited.add(nb);
+            queue.push([...path, nb]);
+          }
+        }
+      }
+      return null;
+    }
+
+    function animatePacketAlongPath(pathIds, isSuccess = true) {
+      const dot = document.getElementById('simPacketDot');
+      if (!pathIds || pathIds.length < 2) return;
+      const fullPath = isSuccess ? [...pathIds, ...[...pathIds].reverse().slice(1)] : pathIds;
+      let step = 0;
+      dot.style.background = isSuccess ? 'var(--green)' : 'var(--red)';
+      dot.classList.remove('hidden');
+
+      function moveNext() {
+        if (step >= fullPath.length) {
+          dot.classList.add('hidden');
+          return;
+        }
+        const n = simNodes.find(x => x.id === fullPath[step]);
+        if (n) {
+          dot.style.transition = step === 0 ? 'none' : 'left 0.35s linear, top 0.35s linear';
+          dot.style.left = n.x + '%';
+          dot.style.top = n.y + '%';
+        }
+        step++;
+        setTimeout(moveNext, 370);
+      }
+      moveNext();
+    }
+
+    function routerHasSubnet(router, ip, cidr) {
+      if (!router || router.type !== 'router') return false;
+      if (validIP(router.ip) && sameSubnet(router.ip, router.cidr, ip, cidr)) return true;
+      if (validIP(router.ip2) && sameSubnet(router.ip2, router.cidr2 || 24, ip, cidr)) return true;
+      return false;
+    }
+
+    function evaluatePing(src, tgt, mode = 'ping') {
+      if (!src || !tgt) return { ok: false, text: 'Pilih perangkat sumber dan tujuan terlebih dahulu.' };
+      if (src.id === tgt.id) {
+        return { ok: true, text: `C:\\${src.name}> ${mode} 127.0.0.1\nReply from 127.0.0.1: bytes=32 time<1ms TTL=128\nStatus: Loopback OK` };
+      }
+      if (!validIP(src.ip) || !validIP(tgt.ip)) {
+        return { ok: false, text: `C:\\${src.name}> ${mode} ${tgt.ip || '0.0.0.0'}\nError: Salah satu perangkat belum memiliki IPv4 yang valid.` };
+      }
+      const path = findNetworkPath(src.id, tgt.id);
+      if (!path) {
+        return { ok: false, text: `C:\\${src.name}> ${mode} ${tgt.ip}\nRequest timed out.\n\n[Diagnosa]: Kabel fisik belum terhubung antara ${src.name} dan ${tgt.name}.` };
+      }
+
+      const hops = path.map(id => simNodes.find(n => n.id === id));
+      const routerNode = hops.find(n => n.type === 'router');
+      const isSameNet = sameSubnet(src.ip, src.cidr, tgt.ip, tgt.cidr);
+
+      if (isSameNet) {
+        animatePacketAlongPath(path, true);
+        if (mode === 'tracert') {
+          return { ok: true, text: `C:\\${src.name}> tracert ${tgt.ip}\n  1    1 ms    ${tgt.ip}  [${tgt.name}]\nTrace complete (Satu subnet lokal).` };
+        }
+        return {
+          ok: true,
+          text: `C:\\${src.name}> ping ${tgt.ip}\nJalur: ${hops.map(h => h.name).join(' -> ')}\nReply from ${tgt.ip}: bytes=32 time=2ms TTL=64\nReply from ${tgt.ip}: bytes=32 time=1ms TTL=64\nPackets: Sent = 2, Received = 2, Lost = 0 (0% loss)\n\n[Berhasil]: Satu subnet (${getNetworkAddress(src.ip, src.cidr)}/${src.cidr}).`
+        };
+      }
+
+      if (!routerNode) {
+        animatePacketAlongPath(path.slice(0, 2), false);
+        return { ok: false, text: `C:\\${src.name}> ${mode} ${tgt.ip}\nDestination host unreachable.\n\n[Diagnosa]: ${src.name} dan ${tgt.name} berbeda subnet, tetapi tidak ada Router di jalur koneksi.` };
+      }
+      if (!validIP(src.gw) || !sameSubnet(src.ip, src.cidr, src.gw, src.cidr)) {
+        animatePacketAlongPath(path.slice(0, 2), false);
+        return { ok: false, text: `C:\\${src.name}> ${mode} ${tgt.ip}\nRequest timed out.\n\n[Diagnosa]: Beda subnet. Default Gateway ${src.name} (${src.gw || 'kosong'}) tidak satu subnet dengan IP-nya (${src.ip}/${src.cidr}).` };
+      }
+      if (!routerHasSubnet(routerNode, src.ip, src.cidr) || !routerHasSubnet(routerNode, tgt.ip, tgt.cidr)) {
+        animatePacketAlongPath([src.id, routerNode.id], false);
+        return { ok: false, text: `C:\\${src.name}> ${mode} ${tgt.ip}\nDestination net unreachable.\n\n[Diagnosa]: Interface Router (${routerNode.name}) belum mengonfigurasi IP untuk kedua subnet (${getNetworkAddress(src.ip, src.cidr)}/${src.cidr} dan ${getNetworkAddress(tgt.ip, tgt.cidr)}/${tgt.cidr}).` };
+      }
+
+      animatePacketAlongPath(path, true);
+      if (mode === 'tracert') {
+        const gwIp = sameSubnet(routerNode.ip, routerNode.cidr, src.ip, src.cidr) ? routerNode.ip : routerNode.ip2;
+        return {
+          ok: true,
+          text: `C:\\${src.name}> tracert ${tgt.ip}\n  1    2 ms    ${gwIp}  [${routerNode.name}]\n  2    4 ms    ${tgt.ip}  [${tgt.name}]\nTrace complete.`
+        };
+      }
+      return {
+        ok: true,
+        text: `C:\\${src.name}> ping ${tgt.ip}\nRouting via ${routerNode.name}: ${hops.map(h => h.name).join(' -> ')}\nReply from ${tgt.ip}: bytes=32 time=4ms TTL=63\nReply from ${tgt.ip}: bytes=32 time=3ms TTL=63\nPackets: Sent = 2, Received = 2, Lost = 0 (0% loss)\n\n[Berhasil]: Paket dirutekan antar-subnet melalui Router.`
+      };
+    }
+
+    function runSimulatedPing(mode = 'ping') {
+      const srcId = Number(document.getElementById('pingSourceSelect').value);
+      const tgtId = Number(document.getElementById('pingTargetSelect').value);
+      const src = simNodes.find(n => n.id === srcId);
+      const tgt = simNodes.find(n => n.id === tgtId);
+      document.getElementById('simCliOutput').textContent = evaluatePing(src, tgt, mode).text;
+    }
+
+    function handleCliCommand(rawCmd) {
+      const cmd = (rawCmd || '').trim();
+      const out = document.getElementById('simCliOutput');
+      const srcId = Number(document.getElementById('pingSourceSelect').value);
+      const src = simNodes.find(n => n.id === srcId);
+      if (!cmd) return;
+
+      const parts = cmd.toLowerCase().split(/\s+/);
+      const op = parts[0];
+
+      if (op === 'help') {
+        out.textContent = [
+          'Perintah tersedia:',
+          '- ipconfig     : tampilkan IP, Mask, Gateway perangkat Sumber',
+          '- arp -a       : tampilkan tabel ARP perangkat satu jaringan',
+          '- ping <ip>    : uji koneksi ke IP tujuan',
+          '- tracert <ip> : lacak hop rute ke IP tujuan',
+          '- cls          : bersihkan layar terminal'
+        ].join('\n');
+      } else if (op === 'cls' || op === 'clear') {
+        out.textContent = 'Terminal dibersihkan.';
+      } else if (op === 'ipconfig' || op === 'ifconfig') {
+        if (!src) { out.textContent = 'Pilih perangkat Sumber terlebih dahulu.'; return; }
+        out.textContent = `Konfigurasi IP (${src.name}):\n  IPv4 Address    : ${src.ip || 'Belum diatur'}\n  Subnet Mask     : ${createMask(src.cidr || 24)} (/${src.cidr || 24})\n  Default Gateway : ${src.gw || '-'}`;
+      } else if (op === 'arp') {
+        if (!src) { out.textContent = 'Pilih perangkat Sumber terlebih dahulu.'; return; }
+        const peers = simNodes.filter(n => n.id !== src.id && validIP(n.ip) && findNetworkPath(src.id, n.id) && sameSubnet(src.ip, src.cidr, n.ip, n.cidr));
+        if (!peers.length) {
+          out.textContent = `Interface ${src.ip || '-'}: Tidak ada entri ARP di subnet lokal.`;
+        } else {
+          out.textContent = `Tabel ARP (${src.name}):\n` + peers.map(p => `  ${p.ip.padEnd(16, ' ')} 00-1A-2B-3C-4D-0${p.id}  dynamic (${p.name})`).join('\n');
+        }
+      } else if (op === 'ping' || op === 'tracert' || op === 'traceroute') {
+        const targetIp = parts[1];
+        if (!targetIp || !validIP(targetIp)) {
+          out.textContent = `Format salah. Contoh: ${op} 192.168.1.2`;
+          return;
+        }
+        const tgt = simNodes.find(n => n.ip === targetIp || n.ip2 === targetIp);
+        if (!tgt) {
+          out.textContent = `C:\\${src ? src.name : ''}> ${op} ${targetIp}\nRequest timed out.\n[Diagnosa]: Tidak ada perangkat dengan IP ${targetIp} di kanvas.`;
+          return;
+        }
+        out.textContent = evaluatePing(src, tgt, op === 'ping' ? 'ping' : 'tracert').text;
+      } else {
+        out.textContent = `'${op}' tidak dikenali. Ketik 'help' untuk melihat daftar perintah.`;
+      }
+    }
+
+    // ==================== CALCULATORS ====================
+    function populateCidrSelects() {
+      const subSel = document.getElementById('subnetCIDR');
+      const cidrSel = document.getElementById('cidrInput');
+      for (let i = 8; i <= 32; i++) {
+        if (i <= 30) {
+          const o1 = document.createElement('option');
+          o1.value = i; o1.textContent = `/${i}`;
+          if (i === 24) o1.selected = true;
+          subSel.appendChild(o1);
+        }
+        const o2 = document.createElement('option');
+        o2.value = i; o2.textContent = `/${i}`;
+        if (i === 24) o2.selected = true;
+        cidrSel.appendChild(o2);
+      }
+    }
+
+    function calculateSubnet() {
+      const ip = document.getElementById('subnetIP').value.trim();
+      const cidr = Number(document.getElementById('subnetCIDR').value);
+      if (!validIP(ip)) return showToast('Format IPv4 tidak valid.');
+
+      const ipN = ipToNumber(ip.split('.').map(Number));
+      const maskStr = createMask(cidr);
+      const maskN = ipToNumber(maskStr.split('.').map(Number));
+      const network = (ipN & maskN) >>> 0;
+      const hostBits = 32 - cidr;
+      const blockSize = 2 ** hostBits;
+      const broadcast = (network + blockSize - 1) >>> 0;
+      const firstHost = hostBits >= 2 ? network + 1 : network;
+      const lastHost = hostBits >= 2 ? broadcast - 1 : broadcast;
+      const usable = hostBits >= 2 ? blockSize - 2 : blockSize;
+
+      document.getElementById('subnetMaskResult').textContent = maskStr;
+      document.getElementById('networkResult').textContent = numberToIP(network);
+      document.getElementById('firstHostResult').textContent = numberToIP(firstHost);
+      document.getElementById('lastHostResult').textContent = numberToIP(lastHost);
+      document.getElementById('broadcastResult').textContent = numberToIP(broadcast);
+      document.getElementById('usableResult').textContent = usable.toLocaleString('id-ID');
+
+      document.getElementById('subnetStepsBox').innerHTML = `
+        <div class="font-bold" style="color:var(--accent)">Rincian Perhitungan:</div>
+        <p>- Host bits (h) = 32 - ${cidr} = <strong>${hostBits} bit</strong></p>
+        <p>- Total IP dalam 1 blok = 2^${hostBits} = <strong>${blockSize.toLocaleString('id-ID')}</strong></p>
+        <p>- Host usable = ${blockSize.toLocaleString('id-ID')} - 2 = <strong>${usable.toLocaleString('id-ID')}</strong></p>
+      `;
+      document.getElementById('subnetResult').classList.remove('hidden');
+      document.getElementById('copySubnetBtn').classList.remove('hidden');
+    }
+
+    function calculateCIDR() {
+      const cidr = Number(document.getElementById('cidrInput').value);
+      const hostBits = 32 - cidr;
+      const total = 2 ** hostBits;
+      const usable = cidr >= 31 ? total : Math.max(total - 2, 0);
+      document.getElementById('cidrResult').textContent = '/' + cidr;
+      document.getElementById('cidrMask').textContent = createMask(cidr);
+      document.getElementById('wildcard').textContent = wildcardMask(cidr);
+      document.getElementById('totalIP').textContent = total.toLocaleString('id-ID');
+      document.getElementById('cidrUsable').textContent = usable.toLocaleString('id-ID');
+      document.getElementById('hostBits').textContent = hostBits;
+    }
+
+    function analyzeIP() {
+      const ip = document.getElementById('ipAnalyze').value.trim();
+      if (!validIP(ip)) return showToast('Format IPv4 tidak valid.');
+      const parts = ip.split('.').map(Number);
+      const f = parts[0];
+      let cls = f <= 126 ? 'Class A' : f <= 191 ? 'Class B' : f <= 223 ? 'Class C' : f <= 239 ? 'Class D' : 'Class E';
+      let type = f >= 224 && f <= 239 ? 'Multicast' : f >= 240 ? 'Experimental' : 'Unicast';
+      let scope = 'Public';
+      if (f === 10 || (f === 172 && parts[1] >= 16 && parts[1] <= 31) || (f === 192 && parts[1] === 168)) scope = 'Private';
+      if (f === 127) { scope = 'Loopback'; type = 'Loopback'; cls = 'Class A'; }
+      if (f === 169 && parts[1] === 254) scope = 'APIPA';
+      const defMask = f <= 126 ? '255.0.0.0' : f <= 191 ? '255.255.0.0' : f <= 223 ? '255.255.255.0' : 'N/A';
+      const bin = parts.map(p => p.toString(2).padStart(8, '0')).join('.');
+
+      document.getElementById('ipClass').textContent = cls;
+      document.getElementById('ipType').textContent = type;
+      document.getElementById('ipScope').textContent = scope;
+      document.getElementById('defaultMask').textContent = defMask;
+      document.getElementById('binaryIP').textContent = bin;
+      document.getElementById('ipResult').classList.remove('hidden');
+    }
+
+    function calculateVLSM() {
+      const netIn = document.getElementById('vlsmNetwork').value.trim();
+      const hostIn = document.getElementById('vlsmHosts').value.trim();
+      const err = document.getElementById('vlsmError');
+      const resBox = document.getElementById('vlsmResult');
+      err.classList.add('hidden');
+
+      const m = netIn.match(/^(\d+\.\d+\.\d+\.\d+)\/(\d+)$/);
+      if (!m || !validIP(m[1]) || Number(m[2]) < 8 || Number(m[2]) > 30) {
+        err.textContent = 'Format network salah. Contoh: 192.168.10.0/24';
+        err.classList.remove('hidden');
+        resBox.classList.add('hidden');
+        return;
+      }
+      const hosts = hostIn.split(',').map(x => Number(x.trim())).filter(x => Number.isFinite(x) && x > 0).sort((a, b) => b - a);
+      if (!hosts.length) {
+        err.textContent = 'Masukkan kebutuhan host valid, misal: 100, 50, 25, 10';
+        err.classList.remove('hidden');
+        resBox.classList.add('hidden');
+        return;
+      }
+
+      const baseCIDR = Number(m[2]);
+      const baseNet = ipToNumber(getNetworkAddress(m[1], baseCIDR).split('.').map(Number));
+      const baseBcast = (baseNet + (2 ** (32 - baseCIDR)) - 1) >>> 0;
+      let current = baseNet;
+      const rows = [];
+
+      for (let i = 0; i < hosts.length; i++) {
+        const hb = Math.ceil(Math.log2(hosts[i] + 2));
+        const cidr = 32 - hb;
+        const block = 2 ** hb;
+        const bcast = current + block - 1;
+        if (cidr < baseCIDR || bcast > baseBcast) {
+          err.textContent = 'Kapasitas network utama tidak mencukupi untuk seluruh kebutuhan host tersebut.';
+          err.classList.remove('hidden');
+          resBox.classList.add('hidden');
+          return;
+        }
+        rows.push({ no: i + 1, host: hosts[i], cidr, net: numberToIP(current), first: numberToIP(current + 1), last: numberToIP(bcast - 1), bcast: numberToIP(bcast), usable: block - 2 });
+        current = bcast + 1;
+      }
+
+      document.getElementById('vlsmTable').innerHTML = rows.map(r => `
+        <tr class="border-t" style="border-color: var(--border);">
+          <td class="p-3">${r.no}</td><td class="p-3">${r.host}</td><td class="p-3">/${r.cidr}</td><td class="p-3">${r.net}</td>
+          <td class="p-3">${r.first}</td><td class="p-3">${r.last}</td><td class="p-3">${r.bcast}</td><td class="p-3">${r.usable}</td>
+        </tr>`).join('');
+      resBox.classList.remove('hidden');
+    }
+
+    // ==================== PRACTICE & QUIZ ====================
+    const subnetQuestions = [
+      { ip: '192.168.1.45', cidr: 27, answer: '192.168.1.32' },
+      { ip: '192.168.1.100', cidr: 26, answer: '192.168.1.64' },
+      { ip: '192.168.10.70', cidr: 28, answer: '192.168.10.64' },
+      { ip: '10.10.10.130', cidr: 25, answer: '10.10.10.128' },
+      { ip: '172.16.50.90', cidr: 26, answer: '172.16.50.64' },
+      { ip: '192.168.50.120', cidr: 28, answer: '192.168.50.112' },
+      { ip: '172.16.20.190', cidr: 27, answer: '172.16.20.160' }
+    ];
+    const glossaryQuizData = [
+      { q: 'Apa kepanjangan dari DHCP?', opts: ['Dynamic Host Configuration Protocol', 'Domain Host Control Protocol', 'Dynamic Hypertext Control Protocol', 'Dynamic Host Configurration Protokol'], ans: 0 },
+      { q: 'Protokol yang digunakan oleh perintah ping adalah...', opts: ['FTP', 'ICMP', 'PPP', 'DHCP'], ans: 1 },
+      { q: 'Fungsi utama DNS adalah...', opts: ['Menerjemahkan domain ke IP Address', 'Meneruskan frame via MAC', 'Membagi kabel jaringan', 'Mengenkripsi LAN'], ans: 0 },
+      { q: 'Perangkat yang meneruskan frame berdasarkan MAC Address adalah...', opts: ['Router', 'Switch', 'Modem', 'Repeater'], ans: 1 },
+      { q: 'Protokol remote terminal yang terenkripsi adalah...', opts: ['Telnet', 'FTP', 'SSH', 'HTTP'], ans: 2 },
+      { q: 'Teknologi penyaluran daya listrik sekaligus data lewat kabel Ethernet disebut...', opts: ['PoE', 'QoS', 'MTU', 'TTL'], ans: 0 },
+      { q: 'Protokol yang mencegah loop jaringan pada topologi switch adalah...', opts: ['OSPF', 'STP', 'ARP', 'SNMP'], ans: 1 },
+      { q: 'Aturan filter pada router/firewall untuk mengizinkan atau memblokir trafik disebut...', opts: ['ACL', 'VLAN', 'NAT', 'SSID'], ans: 0 },
+      { q: 'Perangkat di rumah pelanggan yang mengubah sinyal fiber optik menjadi Ethernet/Wi-Fi adalah...', opts: ['OLT', 'ONT', 'SFP', 'NIC'], ans: 1 },
+      { q: 'Protokol untuk sinkronisasi waktu komputer di dalam jaringan adalah...', opts: ['NTP', 'SMTP', 'TFTP', 'RADIUS'], ans: 0 },
+      { q: 'Subjaringan terisolasi untuk menaruh server publik demi keamanan LAN internal disebut...', opts: ['PAN', 'DMZ', 'MAN', 'WLAN'], ans: 1 },
+      { q: 'Protokol yang mencari MAC Address berdasarkan IP Address pada LAN adalah...', opts: ['IGMP', 'ICMP', 'ARP', 'BGP'], ans: 2 }
+    ];
+
+    let progress = { score: 0, answered: 0, gScore: 0, gAnswered: 0 };
+    let currentQ = null, qAnswered = false;
+    let currentGQ = null, gAnswered = false;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem('nettools_progress_v2');
+        if (raw) progress = { ...progress, ...JSON.parse(raw) };
+      } catch (e) {}
+      syncStatsUI();
+    }
+    function saveProgress() {
+      try { localStorage.setItem('nettools_progress_v2', JSON.stringify(progress)); } catch (e) {}
+      syncStatsUI();
+    }
+    function syncStatsUI() {
+      const subScore = Number(progress.score) || 0;
+      const subAns = Number(progress.answered) || 0;
+      const gScore = Number(progress.gScore) || 0;
+      const gAns = Math.max(Number(progress.gAnswered) || 0, gScore);
+
+      document.getElementById('score').textContent = subScore;
+      document.getElementById('answered').textContent = subAns;
+      document.getElementById('glossaryQuizScore').textContent = `Score: ${gScore}/${gAns}`;
+
+      const totalAns = subAns + gAns;
+      const totalCorrect = subScore + gScore;
+      document.getElementById('dashAnswered').textContent = totalAns;
+      const acc = totalAns > 0 ? Math.round((totalCorrect / totalAns) * 100) : 0;
+      document.getElementById('dashAccuracy').textContent = `${acc}%`;
+    }
+
+    function newQuestion() {
+      currentQ = subnetQuestions[Math.floor(Math.random() * subnetQuestions.length)];
+      qAnswered = false;
+      document.getElementById('question').textContent = `IP ${currentQ.ip}/${currentQ.cidr} -> Berapa Network Address-nya?`;
+      document.getElementById('answerInput').value = '';
+      document.getElementById('answerResult').classList.add('hidden');
+    }
+
+    function checkAnswer() {
+      if (!currentQ) { newQuestion(); return; }
+      if (qAnswered) return showToast('Tekan Soal Baru untuk melanjutkan.');
+      const userAns = document.getElementById('answerInput').value.trim();
+      if (!validIP(userAns)) return showToast('Format IPv4 tidak valid.');
+
+      progress.answered++;
+      qAnswered = true;
+      const box = document.getElementById('answerResult');
+      box.classList.remove('hidden');
+
+      if (userAns === currentQ.answer) {
+        progress.score++;
+        box.style.borderColor = 'var(--green)';
+        box.style.color = 'var(--green)';
+        box.innerHTML = `<strong>Benar.</strong> Network Address untuk ${currentQ.ip}/${currentQ.cidr} adalah <span class="mono">${currentQ.answer}</span>.`;
+      } else {
+        box.style.borderColor = 'var(--red)';
+        box.style.color = 'var(--red)';
+        box.innerHTML = `<strong>Kurang tepat.</strong> Jawaban yang benar adalah <span class="mono">${currentQ.answer}</span>.`;
+      }
+      saveProgress();
+    }
+
+    function loadGlossaryQuestion() {
+      currentGQ = glossaryQuizData[Math.floor(Math.random() * glossaryQuizData.length)];
+      gAnswered = false;
+      document.getElementById('glossaryQuizQuestion').textContent = currentGQ.q;
+      document.getElementById('glossaryQuizResult').classList.add('hidden');
+      const box = document.getElementById('glossaryQuizOptions');
+      box.innerHTML = currentGQ.opts.map((opt, idx) => `<button data-gq-idx="${idx}" class="card-surface rounded-lg p-3 text-left text-xs font-medium hover:border-blue-500 transition cursor-pointer">${opt}</button>`).join('');
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedTheme = localStorage.getItem('nettools_theme') || 'light';
+        applyTheme(savedTheme);
+      } catch (e) { applyTheme('light'); }
+
+      populateCidrSelects();
+      calculateCIDR();
+      renderComputerMaterials();
+      renderGlossary();
+      renderTopologies();
+      loadProgress();
+      loadPreset('lan');
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const curr = document.documentElement.getAttribute('data-theme');
+        applyTheme(curr === 'dark' ? 'light' : 'dark');
+      });
+
+      document.querySelectorAll('[data-page]').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
+      document.querySelectorAll('[data-goto]').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.goto)));
+
+      document.getElementById('closeDetailModalBtn').addEventListener('click', closeModal);
+      document.getElementById('detailModal').addEventListener('click', (e) => { if (e.target.id === 'detailModal') closeModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+      document.getElementById('computerMaterialGrid').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-comp-id]');
+        if (!card) return;
+        const m = computerMaterialData.find(x => x.id === card.dataset.compId);
+        if (m) openModal(m.title, m.tag, `<p>${m.desc}</p><div class="space-y-2">${m.points.map(p => `<div class="card-surface rounded-lg p-3"><strong class="block text-xs">${p[0]}</strong><span class="text-xs" style="color:var(--muted)">${p[1]}</span></div>`).join('')}</div>`);
+      });
+
+      document.getElementById('glossarySearch').addEventListener('input', renderGlossary);
+      document.getElementById('glossaryCategories').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-category]');
+        if (!btn) return;
+        glossaryCat = btn.dataset.category;
+        document.querySelectorAll('.gl-cat-btn').forEach(b => {
+          const act = b.dataset.category === glossaryCat;
+          b.className = act ? 'gl-cat-btn btn-primary px-3 py-1.5 text-xs' : 'gl-cat-btn btn-secondary px-3 py-1.5 text-xs';
+        });
+        renderGlossary();
+      });
+      document.getElementById('glossaryList').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-term]');
+        if (!card) return;
+        const g = glossaryData.find(x => x.term === card.dataset.term);
+        if (g) openModal(g.term, `${g.full} (${g.cat})`, `<p>${g.desc}</p>`);
+      });
+
+      document.getElementById('topologyCardsGrid').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-topo-id]');
+        if (!card) return;
+        const t = topologyList.find(x => x.id === card.dataset.topoId);
+        if (t) openModal(t.title, t.sub, `
+          <p>${t.desc}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="card-surface rounded-lg p-3"><strong class="block mb-1" style="color:var(--green)">Kelebihan</strong><ul class="list-disc pl-4 space-y-1">${t.pros.map(p => `<li>${p}</li>`).join('')}</ul></div>
+            <div class="card-surface rounded-lg p-3"><strong class="block mb-1" style="color:var(--amber)">Kekurangan</strong><ul class="list-disc pl-4 space-y-1">${t.cons.map(c => `<li>${c}</li>`).join('')}</ul></div>
+          </div>
+        `);
+      });
+
+      document.getElementById('calcSubnetBtn').addEventListener('click', calculateSubnet);
+      document.getElementById('copySubnetBtn').addEventListener('click', () => {
+        const txt = `IP: ${document.getElementById('subnetIP').value}/${document.getElementById('subnetCIDR').value}\nMask: ${document.getElementById('subnetMaskResult').textContent}\nNetwork: ${document.getElementById('networkResult').textContent}\nHost: ${document.getElementById('firstHostResult').textContent} - ${document.getElementById('lastHostResult').textContent}\nBroadcast: ${document.getElementById('broadcastResult').textContent}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('Hasil subnet disalin.')).catch(() => showToast('Gagal menyalin.'));
+        }
+      });
+      document.getElementById('cidrInput').addEventListener('change', calculateCIDR);
+      document.getElementById('analyzeIpBtn').addEventListener('click', analyzeIP);
+      document.getElementById('calcVlsmBtn').addEventListener('click', calculateVLSM);
+
+      document.getElementById('newQuestionBtn').addEventListener('click', newQuestion);
+      document.getElementById('checkAnswerBtn').addEventListener('click', checkAnswer);
+      document.getElementById('nextGlossaryQuizBtn').addEventListener('click', loadGlossaryQuestion);
+      document.getElementById('resetGlossaryQuizBtn').addEventListener('click', () => {
+        progress.gScore = 0;
+        progress.gAnswered = 0;
+        saveProgress();
+        document.getElementById('glossaryQuizQuestion').textContent = 'Tekan "Mulai / Soal Berikutnya" untuk mendapatkan soal.';
+        document.getElementById('glossaryQuizOptions').innerHTML = '';
+        document.getElementById('glossaryQuizResult').classList.add('hidden');
+      });
+      document.getElementById('glossaryQuizOptions').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-gq-idx]');
+        if (!btn || gAnswered || !currentGQ) return;
+        gAnswered = true;
+        progress.gAnswered = (Number(progress.gAnswered) || 0) + 1;
+        const idx = Number(btn.dataset.gqIdx);
+        const box = document.getElementById('glossaryQuizResult');
+        box.classList.remove('hidden');
+        if (idx === currentGQ.ans) {
+          progress.gScore++;
+          box.style.borderColor = 'var(--green)';
+          box.style.color = 'var(--green)';
+          box.innerHTML = `<strong>Benar.</strong> ${currentGQ.opts[currentGQ.ans]}`;
+        } else {
+          box.style.borderColor = 'var(--red)';
+          box.style.color = 'var(--red)';
+          box.innerHTML = `<strong>Kurang tepat.</strong> Jawaban: ${currentGQ.opts[currentGQ.ans]}`;
+        }
+        saveProgress();
+      });
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        progress = { score: 0, answered: 0, gScore: 0, gAnswered: 0 };
+        saveProgress();
+        showToast('Semua skor latihan direset.');
+      });
+
+      document.getElementById('presetLanBtn').addEventListener('click', () => loadPreset('lan'));
+      document.getElementById('presetRouterBtn').addEventListener('click', () => loadPreset('router'));
+      document.getElementById('presetTroubleshootBtn').addEventListener('click', () => loadPreset('troubleshoot'));
+
+      document.querySelectorAll('[data-add-node]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.addNode;
+          const id = simNextSeq++;
+          const labelMap = { pc: 'PC', switch: 'Switch', router: 'Router', server: 'Server', ap: 'AP' };
+          simNodes.push({
+            id,
+            type: t,
+            name: `${labelMap[t]}-${id}`,
+            x: 20 + Math.round(Math.random() * 60),
+            y: 20 + Math.round(Math.random() * 60),
+            ip: (t === 'switch' || t === 'ap') ? '' : `192.168.1.${10 + id}`,
+            cidr: 24,
+            gw: (t === 'pc' || t === 'server') ? '192.168.1.1' : ''
+          });
+          simSelectedId = id;
+          renderSimulator();
+        });
+      });
+
+      document.getElementById('linkModeBtn').addEventListener('click', () => {
+        simLinkMode = !simLinkMode;
+        simUnlinkMode = false;
+        simLinkFirstId = null;
+        document.getElementById('linkModeBtn').style.borderColor = simLinkMode ? 'var(--accent)' : 'var(--border)';
+        document.getElementById('unlinkModeBtn').style.borderColor = 'var(--border)';
+        document.getElementById('simInstruction').textContent = simLinkMode
+          ? 'Mode Kabel Aktif: Klik node pertama, lalu klik node kedua untuk menghubungkan.'
+          : 'Geser perangkat untuk mengatur posisi. Klik perangkat untuk konfigurasi IP.';
+        renderSimulator();
+      });
+
+      document.getElementById('unlinkModeBtn').addEventListener('click', () => {
+        simUnlinkMode = !simUnlinkMode;
+        simLinkMode = false;
+        simLinkFirstId = null;
+        document.getElementById('unlinkModeBtn').style.borderColor = simUnlinkMode ? 'var(--red)' : 'var(--border)';
+        document.getElementById('linkModeBtn').style.borderColor = 'var(--border)';
+        document.getElementById('simInstruction').textContent = simUnlinkMode
+          ? 'Mode Putus Kabel: Klik garis kabel berwarna merah di kanvas untuk menghapusnya.'
+          : 'Geser perangkat untuk mengatur posisi. Klik perangkat untuk konfigurasi IP.';
+        renderSimulator();
+      });
+
+      document.getElementById('simSvg').addEventListener('click', (e) => {
+        if (!simUnlinkMode) return;
+        const line = e.target.closest('[data-link-idx]');
+        if (!line) return;
+        const idx = Number(line.dataset.linkIdx);
+        simLinks.splice(idx, 1);
+        renderSimulator();
+        showToast('Kabel diputus.');
+      });
+
+      document.getElementById('simDhcpBtn').addEventListener('click', () => {
+        const node = simNodes.find(n => n.id === simSelectedId);
+        if (!node) return;
+        const routerOrServer = simNodes.find(n => (n.type === 'router' || n.type === 'server') && validIP(n.ip) && findNetworkPath(node.id, n.id));
+        if (!routerOrServer) {
+          showToast('Tidak ada Router/Server DHCP yang terhubung.');
+          return;
+        }
+        const netPrefix = routerOrServer.ip.split('.').slice(0, 3).join('.');
+        node.ip = `${netPrefix}.${10 + node.id}`;
+        node.cidr = routerOrServer.cidr || 24;
+        node.gw = routerOrServer.type === 'router' ? routerOrServer.ip : (routerOrServer.gw || `${netPrefix}.1`);
+        renderSimulator();
+        showToast(`IP DHCP diperoleh: ${node.ip}/${node.cidr}`);
+      });
+
+      document.getElementById('clearLabBtn').addEventListener('click', () => {
+        simNodes = [];
+        simLinks = [];
+        simSelectedId = null;
+        simLinkFirstId = null;
+        renderSimulator();
+      });
+
+      const simCanvas = document.getElementById('simCanvas');
+      const nodesLayer = document.getElementById('simNodesLayer');
+
+      nodesLayer.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest('[data-node-id]');
+        if (!el) return;
+        const id = Number(el.dataset.nodeId);
+
+        if (simLinkMode) {
+          if (!simLinkFirstId) {
+            simLinkFirstId = id;
+            renderSimulator();
+          } else if (simLinkFirstId !== id) {
+            const exists = simLinks.some(l => (l.a === simLinkFirstId && l.b === id) || (l.a === id && l.b === simLinkFirstId));
+            if (!exists) simLinks.push({ a: simLinkFirstId, b: id });
+            simLinkFirstId = null;
+            renderSimulator();
+            showToast('Kabel terhubung.');
+          }
+          return;
+        }
+
+        simDraggingId = id;
+        simSelectedId = id;
+        renderSimulator();
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!simDraggingId) return;
+        const rect = simCanvas.getBoundingClientRect();
+        const x = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(12, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
+        const node = simNodes.find(n => n.id === simDraggingId);
+        if (node) {
+          node.x = x;
+          node.y = y;
+          renderSimulator();
+        }
+      });
+
+      window.addEventListener('pointerup', () => { simDraggingId = null; });
+
+      document.getElementById('simInspectorForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const node = simNodes.find(n => n.id === simSelectedId);
+        if (!node) return;
+        node.name = document.getElementById('simNodeName').value.trim() || node.name;
+        if (node.type !== 'switch' && node.type !== 'ap') {
+          const ipVal = document.getElementById('simNodeIp').value.trim();
+          if (ipVal && !validIP(ipVal)) return showToast('Format IPv4 tidak valid.');
+          node.ip = ipVal;
+          node.cidr = Math.max(8, Math.min(30, Number(document.getElementById('simNodeCidr').value) || 24));
+          if (node.type === 'router') {
+            const ip2Val = document.getElementById('simNodeIp2').value.trim();
+            if (ip2Val && !validIP(ip2Val)) return showToast('Format IPv4 Fa0/1 tidak valid.');
+            node.ip2 = ip2Val;
+            node.cidr2 = Math.max(8, Math.min(30, Number(document.getElementById('simNodeCidr2').value) || 24));
+          } else {
+            node.gw = document.getElementById('simNodeGw').value.trim();
+          }
+        }
+        renderSimulator();
+        showToast('Konfigurasi perangkat disimpan.');
+      });
+
+      document.getElementById('simDeleteNodeBtn').addEventListener('click', () => {
+        if (!simSelectedId) return;
+        simNodes = simNodes.filter(n => n.id !== simSelectedId);
+        simLinks = simLinks.filter(l => l.a !== simSelectedId && l.b !== simSelectedId);
+        simSelectedId = null;
+        renderSimulator();
+      });
+
+      document.getElementById('runPingBtn').addEventListener('click', () => runSimulatedPing('ping'));
+      document.getElementById('runTracertBtn').addEventListener('click', () => runSimulatedPing('tracert'));
+      document.getElementById('simCliForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('simCliInput');
+        handleCliCommand(inp.value);
+        inp.value = '';
+      });
+    });
+  </script>
+</body>
+</html>
