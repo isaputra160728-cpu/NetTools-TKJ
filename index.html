@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NetTools TKJ — Aplikasi Pembelajaran & Simulator Jaringan</title>
+  <link id="appFavicon" rel="icon" type="image/png" href="" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     :root {
@@ -161,9 +162,12 @@
     <!-- Sidebar / Mobile Topbar -->
     <aside class="surface md:w-56 lg:w-60 md:fixed md:inset-y-0 md:left-0 z-30 flex flex-col border-b md:border-b-0 md:border-r shrink-0">
       <div class="px-4 py-3.5 md:px-4 md:py-4 flex items-center justify-between gap-2 border-b" style="border-color: var(--border);">
-        <div class="min-w-0">
-          <div class="text-base font-bold tracking-tight leading-none">NetTools <span style="color: var(--accent);">TKJ</span></div>
-          <div class="text-[11px] mt-1" style="color: var(--muted);">Media Belajar Jaringan</div>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="sidebarLogoImg" alt="Logo NetTools TKJ" class="w-9 h-9 rounded-lg object-contain shrink-0" />
+          <div class="min-w-0">
+            <div class="text-base font-bold tracking-tight leading-none">NetTools <span style="color: var(--accent);">TKJ</span></div>
+            <div class="text-[11px] mt-1" style="color: var(--muted);">Media Belajar Jaringan</div>
+          </div>
         </div>
 
         <button id="themeToggleBtn" class="btn-secondary px-2.5 py-1.5 text-xs flex items-center gap-1.5 shrink-0" title="Ganti Tema">
@@ -575,7 +579,7 @@
               <span class="text-xs font-semibold" style="color: var(--accent);">Skor: <span id="score">0</span>/<span id="answered">0</span></span>
             </div>
             <div class="card-surface rounded-lg p-4">
-              <div class="text-[11px] font-semibold uppercase" style="color: var(--muted);">Soal Network Address</div>
+              <div id="subnetQuizNumber" class="text-[11px] font-semibold uppercase" style="color: var(--muted);">SOAL NETWORK ADDRESS (0/50)</div>
               <h3 id="question" class="text-base font-bold mt-1">Tekan "Soal Baru" untuk memulai.</h3>
             </div>
             <input id="answerInput" class="input-field mono" placeholder="Contoh: 192.168.1.32" />
@@ -612,12 +616,12 @@
           <p class="text-xs sm:text-sm mt-0.5" style="color: var(--muted);">Ringkasan konsep IPv4, Subnetting, CIDR, VLSM, dan Routing.</p>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">IP Address</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">adalah label numerik unik yang diberikan kepada setiap perangkat yang terhubung ke jaringan komputer berbasis Internet Protocol (seperti internet atau jaringan lokal) agar dapat saling berkomunikasi dan bertukar Data. Contoh: <strong class="mono">192.168.1.10</strong>.</p></div>
-          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Subnet Mask</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Angka biner 32-bit yang dipakai buat memisahkan mana bagian Network ID (alamat jaringan) dan mana bagian Host ID (alamat perangkat) dari sebuah IP Address. Contoh: <strong class="mono">255.255.255.224 = /27</strong>.</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">IP Address</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Alamat logis 32-bit (IPv4) untuk mengidentifikasi perangkat dalam jaringan. Contoh: <strong class="mono">192.168.1.10</strong>.</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Subnet Mask</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Menentukan porsi network dan host pada alamat IPv4. Contoh: <strong class="mono">255.255.255.224 = /27</strong>.</p></div>
           <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">CIDR</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Classless Inter-Domain Routing memakai notasi prefix untuk menentukan ukuran network, misalnya <strong class="mono">192.168.1.0/24</strong>.</p></div>
           <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Rumus Host Usable</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Jumlah host yang bisa dipakai dihitung dengan rumus <strong class="mono">2^h - 2</strong> (h = jumlah bit host; dikurangi Network dan Broadcast).</p></div>
-          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">VLSM</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Variable Length Subnet Mask Teknik subnetting lanjutan di mana satu blok jaringan dipecah lagi menjadi beberapa sub-jaringan dengan ukuran subnet mask yang berbeda-beda sesuai kebutuhan jumlah host tiap ruangan/divisi. Tujuannya supaya alokasi IP efisien dan nggak banyak yang terbuang.</p></div>
-          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Router & Gateway</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Router bertugas menghubungkan dan merutekan paket antar-subnet yang berbeda, di mana alamat IP interface lokalnya berfungsi sebagai default gateway bagi perangkat LAN untuk mengakses jaringan luar.</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">VLSM</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Variable Length Subnet Mask memungkinkan pembagian subnet dengan ukuran berbeda sesuai kebutuhan host.</p></div>
+          <div class="surface rounded-xl p-5"><h3 class="font-bold text-sm mb-2" style="color: var(--accent);">Router & Gateway</h3><p class="text-xs sm:text-sm leading-relaxed" style="color: var(--muted);">Router menghubungkan subnet yang berbeda dan menjadi default gateway saat paket dikirim ke luar LAN.</p></div>
         </div>
       </section>
 
@@ -678,8 +682,13 @@
             <p><strong style="color: var(--text);">NetTools TKJ</strong> menggabungkan kalkulator IPv4 (Subnet, CIDR, VLSM, IP Analyzer), materi dasar komputer, kamus 71 istilah TKJ, latihan soal dengan penyimpanan skor, serta Lab Simulator Jaringan dengan dukungan mode terang dan gelap.</p>
             <p>Dibangun menggunakan HTML, CSS, dan JavaScript standar agar mudah dijalankan langsung di browser maupun di-hosting secara statis.</p>
           </div>
-          <div class="surface rounded-xl p-5 space-y-2.5 text-sm">
-            <h2 class="text-base font-bold">Pembuat Aplikasi</h2>
+          <div class="surface rounded-xl p-5 space-y-3 text-sm">
+            <div class="flex flex-col items-center text-center pb-2 border-b" style="border-color: var(--border);">
+              <img id="aboutLogoImg" alt="Logo NetTools TKJ" class="w-28 h-28 rounded-2xl object-contain" />
+              <div class="text-sm font-bold mt-2">NetTools TKJ</div>
+              <div class="text-[11px]" style="color: var(--muted);">Media Pembelajaran & Simulator</div>
+            </div>
+            <h2 class="text-sm font-bold">Pembuat Aplikasi</h2>
             <div class="card-surface rounded-lg p-3 space-y-1.5 text-xs">
               <div><span style="color: var(--muted);">Pengembang:</span> <strong class="block text-sm mt-0.5">Ilham Saputra</strong></div>
               <div><span style="color: var(--muted);">Bidang:</span> <strong class="block mt-0.5">Teknik Komputer dan Jaringan (TKJ)</strong></div>
@@ -688,6 +697,7 @@
           </div>
         </div>
       </section>
+
     </main>
   </div>
 
@@ -709,6 +719,64 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 surface px-4 py-2.5 rounded-lg text-xs font-semibold"></div>
 
   <script>
+    const APP_LOGO_SRC = ("data:image/png;base64," + `
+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
+rkJggg==
+`.replace(/\s+/g, ""));
+
     // ==================== UTILITIES & IP MATH ====================
     function validIP(ip) {
       const parts = (ip || '').trim().split('.');
@@ -1397,39 +1465,46 @@
     }
 
     // ==================== PRACTICE & QUIZ ====================
-    const subnetQuestions = [
-      { ip: '192.168.1.45', cidr: 27, answer: '192.168.1.32' },
-      { ip: '192.168.1.100', cidr: 26, answer: '192.168.1.64' },
-      { ip: '192.168.10.70', cidr: 28, answer: '192.168.10.64' },
-      { ip: '10.10.10.130', cidr: 25, answer: '10.10.10.128' },
-      { ip: '172.16.50.90', cidr: 26, answer: '172.16.50.64' },
-      { ip: '192.168.50.120', cidr: 28, answer: '192.168.50.112' },
-      { ip: '172.16.20.190', cidr: 27, answer: '172.16.20.160' }
-    ];
-    const glossaryQuizData = [
-      { q: 'Apa kepanjangan dari DHCP?', opts: ['Dynamic Host Configuration Protocol', 'Domain Host Control Protocol', 'Dynamic Hypertext Control Protocol', 'Dynamic Host Configurration Protokol'], ans: 0 },
-      { q: 'Protokol yang digunakan oleh perintah ping adalah...', opts: ['FTP', 'ICMP', 'PPP', 'DHCP'], ans: 1 },
-      { q: 'Fungsi utama DNS adalah...', opts: ['Menerjemahkan domain ke IP Address', 'Meneruskan frame via MAC', 'Membagi kabel jaringan', 'Mengenkripsi LAN'], ans: 0 },
-      { q: 'Perangkat yang meneruskan frame berdasarkan MAC Address adalah...', opts: ['Router', 'Switch', 'Modem', 'Repeater'], ans: 1 },
-      { q: 'Protokol remote terminal yang terenkripsi adalah...', opts: ['Telnet', 'FTP', 'SSH', 'HTTP'], ans: 2 },
-      { q: 'Teknologi penyaluran daya listrik sekaligus data lewat kabel Ethernet disebut...', opts: ['PoE', 'QoS', 'MTU', 'TTL'], ans: 0 },
-      { q: 'Protokol yang mencegah loop jaringan pada topologi switch adalah...', opts: ['OSPF', 'STP', 'ARP', 'SNMP'], ans: 1 },
-      { q: 'Aturan filter pada router/firewall untuk mengizinkan atau memblokir trafik disebut...', opts: ['ACL', 'VLAN', 'NAT', 'SSID'], ans: 0 },
-      { q: 'Perangkat di rumah pelanggan yang mengubah sinyal fiber optik menjadi Ethernet/Wi-Fi adalah...', opts: ['OLT', 'ONT', 'SFP', 'NIC'], ans: 1 },
-      { q: 'Protokol untuk sinkronisasi waktu komputer di dalam jaringan adalah...', opts: ['NTP', 'SMTP', 'TFTP', 'RADIUS'], ans: 0 },
-      { q: 'Subjaringan terisolasi untuk menaruh server publik demi keamanan LAN internal disebut...', opts: ['PAN', 'DMZ', 'MAN', 'WLAN'], ans: 1 },
-      { q: 'Protokol yang mencari MAC Address berdasarkan IP Address pada LAN adalah...', opts: ['IGMP', 'ICMP', 'ARP', 'BGP'], ans: 2 }
-    ];
+    const subnetQuestions = [{"ip": "192.168.1.45", "cidr": 27, "answer": "192.168.1.32"}, {"ip": "192.168.1.100", "cidr": 26, "answer": "192.168.1.64"}, {"ip": "192.168.10.70", "cidr": 28, "answer": "192.168.10.64"}, {"ip": "10.10.10.130", "cidr": 25, "answer": "10.10.10.128"}, {"ip": "172.16.50.90", "cidr": 26, "answer": "172.16.50.64"}, {"ip": "192.168.50.120", "cidr": 28, "answer": "192.168.50.112"}, {"ip": "172.16.20.190", "cidr": 27, "answer": "172.16.20.160"}, {"ip": "192.168.2.200", "cidr": 26, "answer": "192.168.2.192"}, {"ip": "192.168.3.140", "cidr": 25, "answer": "192.168.3.128"}, {"ip": "192.168.4.55", "cidr": 29, "answer": "192.168.4.48"}, {"ip": "192.168.5.99", "cidr": 27, "answer": "192.168.5.96"}, {"ip": "192.168.6.210", "cidr": 28, "answer": "192.168.6.208"}, {"ip": "192.168.7.14", "cidr": 30, "answer": "192.168.7.12"}, {"ip": "192.168.8.175", "cidr": 26, "answer": "192.168.8.128"}, {"ip": "192.168.9.38", "cidr": 29, "answer": "192.168.9.32"}, {"ip": "192.168.11.242", "cidr": 28, "answer": "192.168.11.240"}, {"ip": "192.168.12.163", "cidr": 27, "answer": "192.168.12.160"}, {"ip": "192.168.15.87", "cidr": 29, "answer": "192.168.15.80"}, {"ip": "192.168.20.133", "cidr": 25, "answer": "192.168.20.128"}, {"ip": "192.168.25.250", "cidr": 29, "answer": "192.168.25.248"}, {"ip": "192.168.30.77", "cidr": 26, "answer": "192.168.30.64"}, {"ip": "192.168.40.19", "cidr": 28, "answer": "192.168.40.16"}, {"ip": "192.168.60.221", "cidr": 27, "answer": "192.168.60.192"}, {"ip": "192.168.70.49", "cidr": 30, "answer": "192.168.70.48"}, {"ip": "192.168.80.185", "cidr": 28, "answer": "192.168.80.176"}, {"ip": "10.0.1.73", "cidr": 26, "answer": "10.0.1.64"}, {"ip": "10.0.5.215", "cidr": 27, "answer": "10.0.5.192"}, {"ip": "10.1.2.109", "cidr": 28, "answer": "10.1.2.96"}, {"ip": "10.2.4.188", "cidr": 25, "answer": "10.2.4.128"}, {"ip": "10.5.10.61", "cidr": 29, "answer": "10.5.10.56"}, {"ip": "10.10.20.147", "cidr": 27, "answer": "10.10.20.128"}, {"ip": "10.20.30.233", "cidr": 28, "answer": "10.20.30.224"}, {"ip": "10.30.40.94", "cidr": 26, "answer": "10.30.40.64"}, {"ip": "10.40.50.17", "cidr": 30, "answer": "10.40.50.16"}, {"ip": "10.50.60.202", "cidr": 29, "answer": "10.50.60.200"}, {"ip": "10.60.70.118", "cidr": 27, "answer": "10.60.70.96"}, {"ip": "10.70.80.244", "cidr": 26, "answer": "10.70.80.192"}, {"ip": "10.80.90.35", "cidr": 28, "answer": "10.80.90.32"}, {"ip": "172.16.1.115", "cidr": 27, "answer": "172.16.1.96"}, {"ip": "172.16.5.205", "cidr": 26, "answer": "172.16.5.192"}, {"ip": "172.16.10.43", "cidr": 28, "answer": "172.16.10.32"}, {"ip": "172.16.15.166", "cidr": 25, "answer": "172.16.15.128"}, {"ip": "172.16.25.82", "cidr": 29, "answer": "172.16.25.80"}, {"ip": "172.16.30.238", "cidr": 27, "answer": "172.16.30.224"}, {"ip": "172.16.40.151", "cidr": 28, "answer": "172.16.40.144"}, {"ip": "172.17.12.67", "cidr": 26, "answer": "172.17.12.64"}, {"ip": "172.18.24.199", "cidr": 29, "answer": "172.18.24.192"}, {"ip": "172.19.36.29", "cidr": 30, "answer": "172.19.36.28"}, {"ip": "172.20.48.141", "cidr": 27, "answer": "172.20.48.128"}, {"ip": "172.21.64.229", "cidr": 26, "answer": "172.21.64.192"}];
+    const glossaryQuizData = [{"q": "Apa kepanjangan dari DHCP?", "opts": ["Dynamic Host Configuration Protocol", "Domain Host Control Protocol", "Dynamic Hypertext Control Protocol", "Distributed Host Connection Protocol"], "ans": 0}, {"q": "Protokol yang digunakan oleh perintah ping untuk mengirim Echo Request adalah...", "opts": ["FTP", "ICMP", "PPP", "DHCP"], "ans": 1}, {"q": "Fungsi utama DNS adalah...", "opts": ["Menerjemahkan nama domain ke IP Address", "Meneruskan frame via MAC Address", "Membagi bandwidth kabel LAN", "Mengenkripsi koneksi SSH"], "ans": 0}, {"q": "Perangkat Layer 2 yang meneruskan frame berdasarkan MAC Address adalah...", "opts": ["Router", "Switch", "Modem", "Repeater"], "ans": 1}, {"q": "Protokol remote terminal berbasis teks yang sudah terenkripsi adalah...", "opts": ["Telnet", "FTP", "SSH", "HTTP"], "ans": 2}, {"q": "Teknologi penyaluran daya listrik sekaligus data lewat satu kabel Ethernet disebut...", "opts": ["PoE", "QoS", "MTU", "TTL"], "ans": 0}, {"q": "Protokol yang mencegah loop jaringan pada topologi switch jalur ganda adalah...", "opts": ["OSPF", "STP", "ARP", "SNMP"], "ans": 1}, {"q": "Daftar aturan filter pada router atau firewall untuk mengizinkan/memblokir trafik disebut...", "opts": ["ACL", "VLAN", "NAT", "SSID"], "ans": 0}, {"q": "Perangkat di sisi pelanggan yang mengubah sinyal fiber optik menjadi Ethernet/Wi-Fi adalah...", "opts": ["OLT", "ONT", "SFP", "NIC"], "ans": 1}, {"q": "Protokol untuk menyinkronkan jam sistem komputer melalui jaringan adalah...", "opts": ["NTP", "SMTP", "TFTP", "RADIUS"], "ans": 0}, {"q": "Subjaringan terisolasi untuk menaruh server publik demi keamanan LAN internal disebut...", "opts": ["PAN", "DMZ", "MAN", "WLAN"], "ans": 1}, {"q": "Protokol yang mencari MAC Address berdasarkan IP Address pada jaringan lokal adalah...", "opts": ["IGMP", "ICMP", "ARP", "BGP"], "ans": 2}, {"q": "Protokol transport berorientasi koneksi dengan jaminan pengiriman data terurut adalah...", "opts": ["UDP", "TCP", "ICMP", "ARP"], "ans": 1}, {"q": "Protokol transport tanpa koneksi dengan overhead rendah dan pengiriman cepat adalah...", "opts": ["TCP", "SSH", "UDP", "SMTP"], "ans": 2}, {"q": "Versi aman dari HTTP yang dilindungi enkripsi SSL/TLS adalah...", "opts": ["SFTP", "HTTPS", "FTPS", "POP3S"], "ans": 1}, {"q": "Protokol transfer file aman yang berjalan di atas jalur terenkripsi SSH adalah...", "opts": ["TFTP", "FTP", "SFTP", "SMB"], "ans": 2}, {"q": "Protokol remote terminal lama tanpa enkripsi yang kini digantikan SSH adalah...", "opts": ["Telnet", "SNMP", "IMAP", "SIP"], "ans": 0}, {"q": "Protokol standar yang digunakan untuk mengirim email antar mail server adalah...", "opts": ["POP3", "IMAP", "SMTP", "HTTP"], "ans": 2}, {"q": "Protokol penerima email yang menyinkronkan folder dan pesan langsung di server adalah...", "opts": ["SMTP", "IMAP", "NTP", "FTP"], "ans": 1}, {"q": "Protokol penerima email yang umumnya mengunduh pesan dari server ke perangkat lokal adalah...", "opts": ["POP3", "SMTP", "SNMP", "LDAP"], "ans": 0}, {"q": "Protokol pemantauan dan pengelolaan perangkat jaringan seperti router dan switch adalah...", "opts": ["SMTP", "SNMP", "SFTP", "SIP"], "ans": 1}, {"q": "Enkapsulasi PPP di atas Ethernet yang umum dipakai pada koneksi broadband ISP adalah...", "opts": ["PPPoE", "VoIP", "VLAN", "MPLS"], "ans": 0}, {"q": "Teknologi komunikasi suara melalui jaringan berbasis IP disebut...", "opts": ["QoS", "VoIP", "BGP", "VLAN"], "ans": 1}, {"q": "Protokol pensinyalan untuk memulai, mengatur, dan mengakhiri panggilan VoIP adalah...", "opts": ["SIP", "ARP", "IGMP", "TFTP"], "ans": 0}, {"q": "Jaringan area lokal seperti ruang laboratorium sekolah atau kantor disebut...", "opts": ["WAN", "MAN", "LAN", "PAN"], "ans": 2}, {"q": "Jaringan berskala geografis luas yang menghubungkan jaringan antar kota atau negara adalah...", "opts": ["LAN", "PAN", "WLAN", "WAN"], "ans": 3}, {"q": "Jaringan jarak dekat antarperangkat pribadi seperti Bluetooth atau hotspot ponsel adalah...", "opts": ["PAN", "MAN", "WAN", "VLAN"], "ans": 0}, {"q": "Metode pengalamatan IP memakai notasi prefix (/24, /27) tanpa terikat kelas tradisional adalah...", "opts": ["VLSM", "CIDR", "NAT", "ARP"], "ans": 1}, {"q": "Teknik membagi jaringan menjadi subnet berukuran berbeda sesuai kebutuhan host adalah...", "opts": ["CIDR", "VLSM", "DHCP", "DNS"], "ans": 1}, {"q": "Mekanisme menerjemahkan IP private lokal menjadi IP public untuk akses internet adalah...", "opts": ["NAT", "STP", "ACL", "MAC"], "ans": 0}, {"q": "Fitur pada switch untuk memisahkan segmen broadcast domain secara logis adalah...", "opts": ["VPN", "VLAN", "DMZ", "QoS"], "ans": 1}, {"q": "Protokol dynamic routing berbasis link-state yang mencari jalur tercepat di dalam AS adalah...", "opts": ["RIP", "OSPF", "ARP", "ICMP"], "ans": 1}, {"q": "Protokol dynamic routing berbasis distance-vector yang memakai jumlah hop sebagai metrik adalah...", "opts": ["OSPF", "BGP", "RIP", "STP"], "ans": 2}, {"q": "Protokol routing utama antar Autonomous System (AS) di tulang punggung internet adalah...", "opts": ["BGP", "RIP", "OSPF", "IGMP"], "ans": 0}, {"q": "Alamat fisik permanen 48-bit heksadesimal yang tertanam pada NIC adalah...", "opts": ["IP Address", "MAC Address", "Subnet Mask", "Gateway"], "ans": 1}, {"q": "Ukuran paket data maksimum (dalam byte) yang dapat dikirim dalam satu frame jaringan adalah...", "opts": ["TTL", "QoS", "MTU", "BGP"], "ans": 2}, {"q": "Batas jumlah hop router yang boleh dilewati paket IP agar tidak berputar selamanya adalah...", "opts": ["MTU", "TTL", "QoS", "RTT"], "ans": 1}, {"q": "Pengaturan prioritas bandwidth agar trafik penting seperti suara dan video tetap lancar adalah...", "opts": ["QoS", "PoE", "NAT", "ACL"], "ans": 0}, {"q": "Nama identitas jaringan Wi-Fi yang dipancarkan oleh Access Point adalah...", "opts": ["MAC", "SSID", "VLAN", "RADIUS"], "ans": 1}, {"q": "Firmware modern pengganti BIOS yang mendukung partisi GPT dan Secure Boot adalah...", "opts": ["POST", "UEFI", "CLI", "RAID"], "ans": 1}, {"q": "Pemeriksaan otomatis kondisi hardware dasar sesaat setelah komputer dinyalakan disebut...", "opts": ["BIOS", "UEFI", "POST", "OS"], "ans": 2}, {"q": "Teknologi penggabungan beberapa disk untuk meningkatkan keandalan data atau kecepatan adalah...", "opts": ["RAID", "NVMe", "SMB", "LDAP"], "ans": 0}, {"q": "Protokol berbagi file dan printer dalam jaringan lokal Windows/Samba adalah...", "opts": ["LDAP", "SMB", "SNMP", "NTP"], "ans": 1}, {"q": "Konektor standar 8-pin yang dipasang pada ujung kabel UTP untuk port Ethernet adalah...", "opts": ["SFP", "RJ-45", "ONT", "NIC"], "ans": 1}, {"q": "Modul transceiver pada switch atau router untuk menyambungkan kabel fiber optic adalah...", "opts": ["SFP", "PoE", "PSU", "UTP"], "ans": 0}, {"q": "Perangkat pusat di sisi ISP yang mengatur distribusi jaringan fiber ke banyak ONT adalah...", "opts": ["ONT", "AP", "OLT", "NIC"], "ans": 2}, {"q": "Terowongan koneksi terenkripsi melalui jaringan publik agar komunikasi privat tetap aman adalah...", "opts": ["VLAN", "VPN", "DMZ", "NAT"], "ans": 1}, {"q": "Standar keamanan enkripsi jaringan Wi-Fi modern pengganti WPA2 adalah...", "opts": ["WPA3", "ACL", "RADIUS", "SSL"], "ans": 0}, {"q": "Protokol autentikasi, otorisasi, dan pencatatan akses pengguna jaringan terpusat adalah...", "opts": ["DHCP", "RADIUS", "ICMP", "TFTP"], "ans": 1}, {"q": "Serangan membanjiri server dengan trafik palsu dari banyak sumber agar layanan lumpuh adalah...", "opts": ["MITM", "DDoS", "ACL", "IDS"], "ans": 1}];
 
-    let progress = { score: 0, answered: 0, gScore: 0, gAnswered: 0 };
+    function createShuffledDeck(length) {
+      const deck = Array.from({ length }, (_, i) => i);
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    let progress = {
+      score: 0, answered: 0,
+      gScore: 0, gAnswered: 0,
+      subDeck: createShuffledDeck(subnetQuestions.length), subPos: 0,
+      gDeck: createShuffledDeck(glossaryQuizData.length), gPos: 0
+    };
     let currentQ = null, qAnswered = false;
     let currentGQ = null, gAnswered = false;
+
+    function normalizeDecks() {
+      if (!Array.isArray(progress.subDeck) || progress.subDeck.length !== subnetQuestions.length) {
+        progress.subDeck = createShuffledDeck(subnetQuestions.length);
+        progress.subPos = 0;
+      }
+      if (!Array.isArray(progress.gDeck) || progress.gDeck.length !== glossaryQuizData.length) {
+        progress.gDeck = createShuffledDeck(glossaryQuizData.length);
+        progress.gPos = 0;
+      }
+      progress.subPos = Math.max(0, Math.min(Number(progress.subPos) || 0, subnetQuestions.length));
+      progress.gPos = Math.max(0, Math.min(Number(progress.gPos) || 0, glossaryQuizData.length));
+    }
 
     function loadProgress() {
       try {
         const raw = localStorage.getItem('nettools_progress_v2');
         if (raw) progress = { ...progress, ...JSON.parse(raw) };
       } catch (e) {}
+      normalizeDecks();
       syncStatsUI();
     }
     function saveProgress() {
@@ -1454,8 +1529,21 @@
     }
 
     function newQuestion() {
-      currentQ = subnetQuestions[Math.floor(Math.random() * subnetQuestions.length)];
+      normalizeDecks();
+      if (progress.subPos >= progress.subDeck.length) {
+        currentQ = null;
+        qAnswered = false;
+        document.getElementById('subnetQuizNumber').textContent = `SELESAI (${subnetQuestions.length}/${subnetQuestions.length})`;
+        document.getElementById('question').textContent = 'Semua 50 soal Subnetting sudah selesai. Klik Reset Semua Skor atau mulai ulang sesi baru.';
+        document.getElementById('answerInput').value = '';
+        document.getElementById('answerResult').classList.add('hidden');
+        showToast('50 soal Subnetting sudah dikerjakan semua.');
+        return;
+      }
+      const qIdx = progress.subDeck[progress.subPos];
+      currentQ = subnetQuestions[qIdx];
       qAnswered = false;
+      document.getElementById('subnetQuizNumber').textContent = `SOAL ${progress.subPos + 1} DARI ${subnetQuestions.length}`;
       document.getElementById('question').textContent = `IP ${currentQ.ip}/${currentQ.cidr} -> Berapa Network Address-nya?`;
       document.getElementById('answerInput').value = '';
       document.getElementById('answerResult').classList.add('hidden');
@@ -1468,6 +1556,7 @@
       if (!validIP(userAns)) return showToast('Format IPv4 tidak valid.');
 
       progress.answered++;
+      progress.subPos++;
       qAnswered = true;
       const box = document.getElementById('answerResult');
       box.classList.remove('hidden');
@@ -1486,8 +1575,21 @@
     }
 
     function loadGlossaryQuestion() {
-      currentGQ = glossaryQuizData[Math.floor(Math.random() * glossaryQuizData.length)];
+      normalizeDecks();
+      if (progress.gPos >= progress.gDeck.length) {
+        currentGQ = null;
+        gAnswered = false;
+        document.getElementById('glossaryQuizNumber').textContent = `SELESAI (${glossaryQuizData.length}/${glossaryQuizData.length})`;
+        document.getElementById('glossaryQuizQuestion').textContent = 'Semua 50 soal Glossary Quiz sudah selesai! Tekan Reset Quiz untuk mengacak ulang 50 soal.';
+        document.getElementById('glossaryQuizOptions').innerHTML = '';
+        document.getElementById('glossaryQuizResult').classList.add('hidden');
+        showToast('50 soal Glossary Quiz sudah selesai.');
+        return;
+      }
+      const qIdx = progress.gDeck[progress.gPos];
+      currentGQ = glossaryQuizData[qIdx];
       gAnswered = false;
+      document.getElementById('glossaryQuizNumber').textContent = `PERTANYAAN ${progress.gPos + 1} DARI ${glossaryQuizData.length}`;
       document.getElementById('glossaryQuizQuestion').textContent = currentGQ.q;
       document.getElementById('glossaryQuizResult').classList.add('hidden');
       const box = document.getElementById('glossaryQuizOptions');
@@ -1496,6 +1598,14 @@
 
     // ==================== BOOTSTRAP ====================
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const fav = document.getElementById('appFavicon');
+        const sbLogo = document.getElementById('sidebarLogoImg');
+        const abLogo = document.getElementById('aboutLogoImg');
+        if (fav) fav.href = APP_LOGO_SRC;
+        if (sbLogo) sbLogo.src = APP_LOGO_SRC;
+        if (abLogo) abLogo.src = APP_LOGO_SRC;
+      } catch (e) {}
       try {
         const savedTheme = localStorage.getItem('nettools_theme') || 'light';
         applyTheme(savedTheme);
@@ -1576,7 +1686,12 @@
       document.getElementById('resetGlossaryQuizBtn').addEventListener('click', () => {
         progress.gScore = 0;
         progress.gAnswered = 0;
+        progress.gDeck = createShuffledDeck(glossaryQuizData.length);
+        progress.gPos = 0;
+        currentGQ = null;
+        gAnswered = false;
         saveProgress();
+        document.getElementById('glossaryQuizNumber').textContent = 'PERTANYAAN';
         document.getElementById('glossaryQuizQuestion').textContent = 'Tekan "Mulai / Soal Berikutnya" untuk mendapatkan soal.';
         document.getElementById('glossaryQuizOptions').innerHTML = '';
         document.getElementById('glossaryQuizResult').classList.add('hidden');
@@ -1586,6 +1701,7 @@
         if (!btn || gAnswered || !currentGQ) return;
         gAnswered = true;
         progress.gAnswered = (Number(progress.gAnswered) || 0) + 1;
+        progress.gPos++;
         const idx = Number(btn.dataset.gqIdx);
         const box = document.getElementById('glossaryQuizResult');
         box.classList.remove('hidden');
@@ -1602,9 +1718,26 @@
         saveProgress();
       });
       document.getElementById('resetProgressBtn').addEventListener('click', () => {
-        progress = { score: 0, answered: 0, gScore: 0, gAnswered: 0 };
+        progress = {
+          score: 0, answered: 0, gScore: 0, gAnswered: 0,
+          subDeck: createShuffledDeck(subnetQuestions.length), subPos: 0,
+          gDeck: createShuffledDeck(glossaryQuizData.length), gPos: 0
+        };
+        currentQ = null; qAnswered = false;
+        currentGQ = null; gAnswered = false;
+        document.getElementById('subnetQuizNumber').textContent = `SOAL NETWORK ADDRESS (0/${subnetQuestions.length})`;
+        document.getElementById('question').textContent = 'Tekan "Soal Baru" untuk memulai.';
+        document.getElementById('answerInput').value = '';
+        document.getElementById('answerResult').classList.add('hidden');
+        document.getElementById('glossaryQuizNumber').textContent = 'PERTANYAAN';
+        document.getElementById('glossaryQuizQuestion').textContent = 'Tekan "Mulai / Soal Berikutnya" untuk mendapatkan soal.';
+        document.getElementById('glossaryQuizOptions').innerHTML = '';
+        document.getElementById('glossaryQuizResult').classList.add('hidden');
         saveProgress();
-        showToast('Semua skor latihan direset.');
+        showToast('Semua skor & urutan soal direset.');
+      });
+      document.getElementById('answerInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); checkAnswer(); }
       });
 
       document.getElementById('presetLanBtn').addEventListener('click', () => loadPreset('lan'));
